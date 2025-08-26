@@ -17,16 +17,39 @@ class RedirectIfAuthenticated
      * @param  string|null  ...$guards
      * @return \Illuminate\Http\Response|\Illuminate\Http\RedirectResponse
      */
-    public function handle(Request $request, Closure $next, ...$guards)
+//     public function handle(Request $request, Closure $next, ...$guards)
+//     {
+//         $guards = empty($guards) ? [null] : $guards;
+
+//         foreach ($guards as $guard) {
+//             if (Auth::guard($guard)->check()) {
+//                 return redirect(RouteServiceProvider::HOME);
+//             }
+//         }
+
+//         return $next($request);
+//     }
+// }
+
+public function handle(Request $request, Closure $next, ...$guards)
     {
         $guards = empty($guards) ? [null] : $guards;
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
-                return redirect(RouteServiceProvider::HOME);
+                $user = Auth::guard($guard)->user();
+                
+                return match ($user->role) {
+                    'admin_hrga' => redirect()->route('admin.hrga.dashboard'),
+                    'admin_she' => redirect()->route('admin.she.dashboard'),
+                    'admin_maintenance' => redirect()->route('admin.maintenance.dashboard'),
+                    'admin_produksi' => redirect()->route('admin.produksi.dashboard'),
+                    default => redirect()->route('pelamar.dashboard'), 
+                };
             }
         }
 
         return $next($request);
     }
 }
+

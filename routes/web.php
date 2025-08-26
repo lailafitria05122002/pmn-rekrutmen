@@ -19,7 +19,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/resend-verification', [AuthController::class, 'resendVerification'])->name('auth.resend-verification');
 });
+
+Route::get('/verify-email/{encodedEmail}/{hash}', [AuthController::class, 'verifyEmail'])->name('auth.verify-email');
+
 
 // ✅ Logout & Profil
 Route::middleware('auth')->group(function () {

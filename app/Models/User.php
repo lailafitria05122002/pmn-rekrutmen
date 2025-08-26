@@ -15,7 +15,6 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
-        'otp_code',
     ];
 
     protected $hidden = [
@@ -27,15 +26,28 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
     ];
 
-    // ✅ Relasi ke profil pelamar (ganti dengan nama model yang sesuai: Profil atau PelamarProfile)
     public function profil()
     {
-        return $this->hasOne(Profil::class); // Ganti jika model kamu bernama PelamarProfile
+        return $this->hasOne(Profil::class);
     }
 
-    // ✅ Relasi ke lamaran-lamaran
     public function lamarans()
     {
         return $this->hasMany(Lamaran::class);
+    }
+
+    public function isEmailVerified()
+    {
+        return !is_null($this->email_verified_at);
+    }
+
+    public function isAdmin()
+    {
+        return in_array($this->role, ['admin_hrga', 'admin_she', 'admin_maintenance', 'admin_produksi']);
+    }
+
+    public function isPelamar()
+    {
+        return $this->role === 'pelamar';
     }
 }
