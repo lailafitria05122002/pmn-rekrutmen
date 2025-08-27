@@ -47,13 +47,15 @@
           </a>
         </li>
 
-        {{-- Menu Profil --}}
-        <li class="nav-item">
-          <a href="{{ route($routePrefix . '.profil') }}"
-             class="nav-link text-white {{ Route::is($routePrefix . '.profil') ? 'fw-bold' : '' }}">
-             Profil
-          </a>
-        </li>
+        {{-- Menu Profil - Hanya tampil untuk pelamar --}}
+        @if ($role === 'pelamar')
+          <li class="nav-item">
+            <a href="{{ route($routePrefix . '.profil') }}"
+               class="nav-link text-white {{ Route::is($routePrefix . '.profil') ? 'fw-bold' : '' }}">
+               Profil
+            </a>
+          </li>
+        @endif
 
         {{-- Menu Lowongan - Berbeda berdasarkan role --}}
         @if ($role === 'pelamar')
@@ -138,11 +140,14 @@
               </small>
             </li>
             <li><hr class="dropdown-divider"></li>
-            <li>
-              <a class="dropdown-item" href="{{ route($routePrefix . '.profil') }}">
-                <i class="fas fa-user me-2"></i>Edit Profil
-              </a>
-            </li>
+            {{-- Edit Profil hanya tampil untuk pelamar --}}
+            @if ($role === 'pelamar')
+              <li>
+                <a class="dropdown-item" href="{{ route($routePrefix . '.profil') }}">
+                  <i class="fas fa-user me-2"></i>Edit Profil
+                </a>
+              </li>
+            @endif
             <li>
               <form method="POST" action="{{ route('logout') }}">
                 @csrf
