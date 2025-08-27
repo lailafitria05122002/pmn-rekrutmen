@@ -91,7 +91,7 @@
 <body>
 
 <!-- ✅ Navbar -->
-@include('partials.navbar')
+@include('layouts.navbaradmin')
 
 <!-- ✅ Hero Section -->
 <section class="hero">

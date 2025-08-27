@@ -33,7 +33,7 @@
 <body>
 
     {{-- ✅ Include Navbar Pelamar --}}
-    @include('partials.navbar')
+   @include('layouts.navbaradmin')
 
     <!-- ✅ Section Tentang Kami -->
     <section class="banner">

@@ -178,7 +178,7 @@
 </head>
 <body>
 
-@include('partials.navbar')
+@include('layouts.navbaradmin')
 
 <section class="form-section">
   <div class="container-fluid">
@@ -187,7 +187,7 @@
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb breadcrumb-custom">
         <li class="breadcrumb-item">
-          <a href="{{ url('/dashboard') }}">Home</a>
+          <a href="{{ route('pelamar.dashboard') }}">Home</a>
         </li>
         <li class="breadcrumb-item active" aria-current="page">Profil</li>
       </ol>
@@ -208,8 +208,18 @@
         </div>
       @endif
 
-      <form id="form-profil" method="POST" action="{{ url('/profil') }}" enctype="multipart/form-data">
-        @csrf
+      <!-- PERBAIKAN UTAMA: Form action dan method -->
+      @if($profil && $profil->exists)
+        <!-- Update existing profile -->
+        <form id="form-profil" method="POST" action="{{ route('pelamar.profil.update') }}" enctype="multipart/form-data">
+          @csrf
+          @method('PUT')
+      @else
+        <!-- Create new profile -->
+        <form id="form-profil" method="POST" action="{{ route('pelamar.profil.store') }}" enctype="multipart/form-data">
+          @csrf
+      @endif
+
         <div class="row">
           <!-- Left Column -->
           <div class="col-md-6">
@@ -261,6 +271,9 @@
               <label class="form-label required">Ijazah</label>
               <input type="file" name="ijazah" class="form-control @error('ijazah') is-invalid @enderror">
               <small class="file-info">Format: PDF, JPG, PNG. Maksimal 10MB</small>
+              @if($profil && $profil->ijazah)
+                <div class="current-file">File saat ini: {{ $profil->ijazah }}</div>
+              @endif
               @error('ijazah')
                 <div class="invalid-feedback">{{ $message }}</div>
               @enderror
@@ -270,6 +283,9 @@
               <label class="form-label">Sertifikat Pengalaman</label>
               <input type="file" name="sertifikat" class="form-control @error('sertifikat') is-invalid @enderror">
               <small class="file-info">Format: PDF, JPG, PNG. Maksimal 10MB</small>
+              @if($profil && $profil->sertifikat)
+                <div class="current-file">File saat ini: {{ $profil->sertifikat }}</div>
+              @endif
               @error('sertifikat')
                 <div class="invalid-feedback">{{ $message }}</div>
               @enderror
@@ -312,6 +328,9 @@
               <input type="file" name="cv" class="form-control @error('cv') is-invalid @enderror" 
                      {{ !$profil || !$profil->cv ? 'required' : '' }}>
               <small class="file-info">Format: PDF, DOC, DOCX. Maksimal 10MB</small>
+              @if($profil && $profil->cv)
+                <div class="current-file">File saat ini: {{ $profil->cv }}</div>
+              @endif
               @error('cv')
                 <div class="invalid-feedback">{{ $message }}</div>
               @enderror
@@ -322,6 +341,9 @@
               <input type="file" name="dokumen_tambahan" class="form-control @error('dokumen_tambahan') is-invalid @enderror" 
                      {{ !$profil || !$profil->dokumen_tambahan ? 'required' : '' }}>
               <small class="file-info">Format: PDF, JPG, PNG. Maksimal 10MB</small>
+              @if($profil && $profil->dokumen_tambahan)
+                <div class="current-file">File saat ini: {{ $profil->dokumen_tambahan }}</div>
+              @endif
               @error('dokumen_tambahan')
                 <div class="invalid-feedback">{{ $message }}</div>
               @enderror
@@ -331,7 +353,9 @@
 
         <!-- Submit Button -->
         <div class="btn-save-container">
-          <button type="button" class="btn-save" onclick="handleSimpan()">Simpan</button>
+          <button type="button" class="btn-save" onclick="handleSimpan()">
+            {{ ($profil && $profil->exists) ? 'Update Profil' : 'Simpan Profil' }}
+          </button>
         </div>
       </form>
 
@@ -403,7 +427,10 @@
   </div>
 </section>
 
-@include('partials.footer')
+<!-- Include your footer partial here -->
+<footer>
+  <!-- Footer content -->
+</footer>
 
 <!-- Popup Warning -->
 <div id="popupWarning" class="popup-box d-none">
@@ -419,14 +446,20 @@
 </div>
 
 <!-- Popup Sukses -->
-@if(session('success'))
-<div id="popupSuccess" class="popup-box">
-  <p style="margin-bottom: 20px;">{{ session('success') }}</p>
+<div id="popupSuccess" class="popup-box d-none">
+  <p id="successMessage" style="margin-bottom: 20px;"></p>
   <button class="oke" onclick="closePopup('popupSuccess')">Oke</button>
 </div>
-@endif
 
 <script>
+  // Show success popup if there's a success message
+  @if(session('success'))
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('successMessage').textContent = '{{ session('success') }}';
+      document.getElementById('popupSuccess').classList.remove('d-none');
+    });
+  @endif
+
   function closePopup(id) {
     document.getElementById(id).classList.add('d-none');
   }
@@ -453,6 +486,7 @@
   }
 
   function submitForm() {
+    closePopup('popupConfirm');
     document.getElementById('form-profil').submit();
   }
 

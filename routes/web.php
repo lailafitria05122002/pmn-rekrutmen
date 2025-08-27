@@ -3,21 +3,25 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfilController;
+
+// Import semua controller yang diperlukan
+use App\Http\Controllers\Admin\Hrga\AdminHrgaController;
+use App\Http\Controllers\Admin\Hrga\LowControllerAdmHrga;
 use App\Http\Controllers\AdminSheController;
 use App\Http\Controllers\AdminMaintenanceController;
 use App\Http\Controllers\AdminProduksiController;
-use App\Http\Controllers\LowonganController;
-use App\Http\Controllers\LamaranController;
-use App\Http\Controllers\RekrutmenController;
 
-use App\Http\Controllers\Admin\Hrga\AdminHrgaController;
-use App\Http\Controllers\Admin\Hrga\LowControllerAdmHrga;
+// Import pelamar controllers
+use App\Http\Controllers\Pelamar\DashboardPelamarController;
+use App\Http\Controllers\Pelamar\ProfilPLMController;
+use App\Http\Controllers\Pelamar\LowPlMController;
+use App\Http\Controllers\Pelamar\RekrutmenPelamarController;
 
 Route::get('/', fn () => redirect('/login'));
 
-// ✅ AUTENTIKASI
+// AUTENTIKASI (Guest routes)
 Route::middleware('guest')->group(function () {
-    Route::get('/register', [AuthController::class, 'showRegister']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -26,7 +30,7 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/verify-email/{encodedEmail}/{hash}', [AuthController::class, 'verifyEmail'])->name('auth.verify-email');
 
-// ✅ Route /home handler
+// Route /home handler - redirect ke dashboard sesuai role
 Route::get('/home', function () {
     if (Auth::check()) {
         $user = Auth::user();
@@ -41,119 +45,118 @@ Route::get('/home', function () {
     return redirect('/login');
 });
 
-// ✅ Logout & Profil
+// Global Logout Route
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    
-    // Profil routes untuk semua user
-    Route::get('/profil', [ProfilController::class, 'show'])->name('pelamar.profil');
-    Route::post('/profil', [ProfilController::class, 'update']);
-
-    // Admin profile routes
-    Route::get('/admin/hrga/profil', [ProfilController::class, 'show'])->name('admin.hrga.profil');
-    Route::post('/admin/hrga/profil', [ProfilController::class, 'update'])->name('admin.hrga.profil.update');
-
-    Route::get('/admin/she/profil', [ProfilController::class, 'show'])->name('admin.she.profil');
-    Route::post('/admin/she/profil', [ProfilController::class, 'update'])->name('admin.she.profil.update');
-
-    Route::get('/admin/maintenance/profil', [ProfilController::class, 'show'])->name('admin.maintenance.profil');
-    Route::post('/admin/maintenance/profil', [ProfilController::class, 'update'])->name('admin.maintenance.profil.update');
-
-    Route::get('/admin/produksi/profil', [ProfilController::class, 'show'])->name('admin.produksi.profil');
-    Route::post('/admin/produksi/profil', [ProfilController::class, 'update'])->name('admin.produksi.profil.update');
 });
 
-// HALAMAN PELAMAR
-
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', fn () => view('dashboard'))->name('pelamar.dashboard');
-    Route::get('/tentang', fn () => view('tentang'))->name('pelamar.tentang');
-    Route::get('/pelamar/profil', [App\Http\Controllers\Pelamar\ProfilPLMController::class, 'show'])->name('pelamar.profil');
-    Route::post('/pelamar/profil', [App\Http\Controllers\Pelamar\ProfilPLMController::class, 'store'])->name('pelamar.profil.store');
-    Route::put('/pelamar/profil', [App\Http\Controllers\Pelamar\ProfilPLMController::class, 'update'])->name('pelamar.profil.update');
+// ============================================================================
+// PELAMAR ROUTES - Prefix: /pelamar
+// ============================================================================
+Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')->group(function () {
+    Route::get('/dashboard', [DashboardPelamarController::class, 'index'])->name('dashboard');
+    Route::get('/tentang', fn () => view('pelamar.tentang'))->name('tentang');
+    
+    // Profil Routes
+    Route::get('/profil', [ProfilPLMController::class, 'show'])->name('profil');
+    Route::post('/profil', [ProfilPLMController::class, 'store'])->name('profil.store');
+    Route::put('/profil', [ProfilPLMController::class, 'update'])->name('profil.update');
+    
+    // Lowongan Routes
+    Route::get('/lowongan', [LowPlMController::class, 'index'])->name('lowongan.index');
+    Route::get('/lowongan/{id}', [LowPlMController::class, 'show'])->name('lowongan.show');
+    Route::post('/lowongan/{id}/apply', [LowPlMController::class, 'apply'])->name('lowongan.apply');
+    
+    // Rekrutmen Routes
+    Route::get('/rekrutmen', [RekrutmenPelamarController::class, 'index'])->name('rekrutmen');
 });
 
-
-// Route::middleware('auth')->group(function () {
-//     
-//     Route::get('/lowongan', [LowonganController::class, 'index'])->name('pelamar.lowongan');
-//     Route::get('/lowongan/{slug}', [LowonganController::class, 'show'])->name('pelamar.lowongan.detail');
-//     Route::get('/lamaran', [LamaranController::class, 'index'])->name('pelamar.lamaran');
-//     
-    
-//     // ✅ Route yang membutuhkan profil lengkap (menggunakan middleware)
-//     Route::middleware('profile.complete')->group(function () {
-//         Route::post('/lowongan/{slug}/apply', [LowonganController::class, 'apply'])->name('pelamar.lowongan.apply');
-//     });
-// });
-
-// ADMIN HRGA
-Route::middleware('auth')->prefix('admin/hrga')->name('admin.hrga.')->group(function () {
+// ============================================================================
+// ADMIN HRGA ROUTES - Prefix: /admin/hrga
+// ============================================================================
+Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admin.hrga.')->group(function () {
     Route::get('/dashboard', [AdminHrgaController::class, 'index'])->name('dashboard');
+    Route::get('/tentang', fn () => view('admin.hrga.tentang'))->name('tentang');
+    
+    // Profil Routes
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+    Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    
+    // Lowongan Management Routes
     Route::resource('lowongan', LowControllerAdmHrga::class);
     Route::patch('lowongan/{lowongan}/toggle-status', [LowControllerAdmHrga::class, 'toggleStatus'])->name('lowongan.toggle-status');
+    
+    // Rekrutmen Routes
+    Route::get('/rekrutmen', [AdminHrgaController::class, 'rekrutmen'])->name('rekrutmen');
+    Route::post('/verifikasi/{id}', [AdminHrgaController::class, 'verifikasi'])->name('verifikasi');
 });
-Route::post('/admin/verifikasi/{id}', [AdminHrgaController::class, 'verifikasi'])->name('admin.hrga.verifikasi');
 
-// ✅ ADMIN SHE
-Route::middleware('auth')->prefix('admin/she')->name('admin.she.')->group(function () {
+// ============================================================================
+// ADMIN SHE ROUTES - Prefix: /admin/she
+// ============================================================================
+Route::middleware(['auth', 'role:admin_she'])->prefix('admin/she')->name('admin.she.')->group(function () {
     Route::get('/dashboard', [AdminSheController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tentang', fn () => view('admin.she.tentang'))->name('tentang');
+    
+    // Profil Routes
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+    Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    
+    // Lowongan Routes
+    Route::get('/lowongan', [AdminSheController::class, 'lowonganIndex'])->name('lowongan.index');
+    Route::get('/lowongan/create', [AdminSheController::class, 'lowonganCreate'])->name('lowongan.create');
+    Route::post('/lowongan', [AdminSheController::class, 'lowonganStore'])->name('lowongan.store');
+    Route::get('/lowongan/{id}', [AdminSheController::class, 'lowonganShow'])->name('lowongan.show');
+    Route::get('/lowongan/{id}/edit', [AdminSheController::class, 'lowonganEdit'])->name('lowongan.edit');
+    Route::put('/lowongan/{id}', [AdminSheController::class, 'lowonganUpdate'])->name('lowongan.update');
+    
+    // Rekrutmen & Penilaian Routes
     Route::get('/rekrutmen', [AdminSheController::class, 'verifikasiBerkas'])->name('rekrutmen');
-    Route::get('/nilai-teslapangan', [AdminSheController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
+    Route::get('/nilai-tes-lapangan', [AdminSheController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
     Route::get('/nilai-tes-pengalaman', [AdminSheController::class, 'nilaiTesPengalaman'])->name('nilai.tes.pengalaman');
     Route::get('/nilai-akhir', [AdminSheController::class, 'nilaiAkhir'])->name('nilai.akhir');
     Route::get('/approval', [AdminSheController::class, 'approval'])->name('approval');
-
-    Route::prefix('lowongan')->name('lowongan.')->group(function () {
-        Route::get('/', [LowonganController::class, 'adminIndex'])->name('index');
-        Route::get('/create', [LowonganController::class, 'create'])->name('create');
-        Route::post('/store', [LowonganController::class, 'store'])->name('store');
-        Route::get('/{slug}', [LowonganController::class, 'adminShow'])->name('detail');
-        Route::get('/{slug}/edit', [LowonganController::class, 'edit'])->name('edit');
-        Route::put('/{slug}/update', [LowonganController::class, 'update'])->name('update');
-    });
 });
 
-// ✅ ADMIN MAINTENANCE
-Route::middleware('auth')->prefix('admin/maintenance')->name('admin.maintenance.')->group(function () {
+// ============================================================================
+// ADMIN MAINTENANCE ROUTES - Prefix: /admin/maintenance
+// ============================================================================
+Route::middleware(['auth', 'role:admin_maintenance'])->prefix('admin/maintenance')->name('admin.maintenance.')->group(function () {
     Route::get('/dashboard', [AdminMaintenanceController::class, 'dashboard'])->name('dashboard');
-    Route::get('/rekrutmen', fn () => redirect()->route('admin.maintenance.nilai.tes.lapangan'))->name('rekrutmen');
-    Route::get('/nilai/tes-lapangan', fn () => view('admin.maintenance.nilaiteslapangan'))->name('nilai.tes.lapangan');
-});
-
-// ✅ ADMIN PRODUKSI
-Route::middleware('auth')->prefix('admin/produksi')->name('admin.produksi.')->group(function () {
-    Route::get('/dashboard', [AdminProduksiController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tentang', fn () => view('admin.maintenance.tentang'))->name('tentang');
+    
+    // Profil Routes
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
     Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    
+    // Lowongan Routes (Read-only untuk maintenance)
+    Route::get('/lowongan', [AdminMaintenanceController::class, 'lowonganIndex'])->name('lowongan.index');
+    Route::get('/lowongan/{id}', [AdminMaintenanceController::class, 'lowonganShow'])->name('lowongan.show');
+    
+    // Rekrutmen Routes
+    Route::get('/rekrutmen', [AdminMaintenanceController::class, 'rekrutmen'])->name('rekrutmen');
+    Route::get('/nilai-tes-lapangan', [AdminMaintenanceController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
+});
+
+// ============================================================================
+// ADMIN PRODUKSI ROUTES - Prefix: /admin/produksi
+// ============================================================================
+Route::middleware(['auth', 'role:admin_produksi'])->prefix('admin/produksi')->name('admin.produksi.')->group(function () {
+    Route::get('/dashboard', [AdminProduksiController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tentang', fn () => view('admin.produksi.tentang'))->name('tentang');
+    
+    // Profil Routes
+    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+    Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
+    
+    // Lowongan Routes (Read-only untuk produksi)
+    Route::get('/lowongan', [AdminProduksiController::class, 'lowonganIndex'])->name('lowongan.index');
+    Route::get('/lowongan/{id}', [AdminProduksiController::class, 'lowonganShow'])->name('lowongan.show');
+    
+    // Rekrutmen & Penilaian Routes
     Route::get('/rekrutmen', [AdminProduksiController::class, 'rekrutmen'])->name('rekrutmen');
     Route::get('/nilai-tes-lapangan', [AdminProduksiController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
     Route::get('/nilai-tes-pengalaman', [AdminProduksiController::class, 'nilaiPengalaman'])->name('nilai.tes.pengalaman');
     Route::get('/nilai-akhir', [AdminProduksiController::class, 'nilaiAkhir'])->name('nilai.akhir');
     Route::get('/approval', [AdminProduksiController::class, 'approval'])->name('approval');
 });
-
-
-
-// Route::middleware('auth')->prefix('admin/hrga')->name('admin.hrga.')->group(function () {
-//     Route::get('/dashboard', [AdminHrgaController::class, 'dashboard'])->name('dashboard');
-//     Route::get('/rekrutmen', [AdminHrgaController::class, 'verifikasiBerkas'])->name('rekrutmen');
-//     Route::get('/nilai-teslapangan-hrga', [AdminHrgaController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
-//     Route::get('/nilai-tes-pengalaman', [AdminHrgaController::class, 'nilaiTesPengalaman'])->name('nilai.tes.pengalaman');
-//     Route::get('/nilai-akhir', [AdminHrgaController::class, 'nilaiAkhir'])->name('nilai.akhir');
-//     Route::get('/approval', [AdminHrgaController::class, 'approval'])->name('approval');
-
-//     // ✅ LOWONGAN ROUTES - Menggunakan AdminHrgaController
-//     Route::prefix('lowongan')->name('lowongan.')->group(function () {
-//         Route::get('/', [AdminHrgaController::class, 'lowonganIndex'])->name('index');
-//         Route::get('/create', [AdminHrgaController::class, 'lowonganCreate'])->name('create');
-//         Route::post('/store', [AdminHrgaController::class, 'lowonganStore'])->name('store');
-//         Route::get('/{slug}', [AdminHrgaController::class, 'lowonganShow'])->name('detail');
-//         Route::get('/{slug}/edit', [AdminHrgaController::class, 'lowonganEdit'])->name('edit');
-//         Route::put('/{slug}/update', [AdminHrgaController::class, 'lowonganUpdate'])->name('update');
-//         Route::delete('/{slug}', [AdminHrgaController::class, 'lowonganDestroy'])->name('delete');
-//     });
-
-//     // ✅ VERIFIKASI BERKAS
-//     Route::post('/verifikasi/{id}', [AdminHrgaController::class, 'verifikasi'])->name('verifikasi');
-// });
