@@ -39,6 +39,14 @@
       background-color: #FFD000;
     }
 
+    .step.completed {
+      background-color: #28a745;
+    }
+
+    .step.rejected {
+      background-color: #dc3545;
+    }
+
     .step-labels {
       display: flex;
       justify-content: space-around;
@@ -71,11 +79,36 @@
     .legend .diproses { background-color: #FFD000; }
     .legend .ditolak { background-color: red; }
     .legend .diterima { background-color: green; }
+
+    .verification-status {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid;
+    }
+
+    .verification-status.diterima {
+      background-color: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+
+    .verification-status.ditolak {
+      background-color: #f8d7da;
+      border-color: #dc3545;
+      color: #721c24;
+    }
+
+    .verification-status.belum {
+      background-color: #fff3cd;
+      border-color: #ffc107;
+      color: #856404;
+    }
   </style>
 </head>
 <body>
 
-<!-- ✅ Navbar -->
+<!-- Navbar -->
 @include('partials.navbar')
 
 <!-- Hero Section -->
@@ -100,31 +133,77 @@
         <li>Memiliki skill problem solving yang baik</li>
         <li>Bersedia ditempatkan di Site</li>
       </ol>
+      
       <p class="fw-bold mt-3">Status Lamaran:</p>
-
       @php
-  $warna = $p->status == 'diterima' ? 'success' : ($p->status == 'ditolak' ? 'danger' : 'warning');
-  $statusText = ucfirst($p->status);
-@endphp
+        $warna = $p->status == 'diterima' ? 'success' : ($p->status == 'ditolak' ? 'danger' : 'warning');
+        $statusText = ucfirst($p->status);
+      @endphp
 
-<button class="btn btn-{{ $warna }} btn-sm rounded-pill">{{ $statusText }}</button>
+      <button class="btn btn-{{ $warna }} btn-sm rounded-pill">{{ $statusText }}</button>
 
-@if ($p->alasan_penolakan)
-  <div class="alert alert-{{ $warna }} mt-3">
-    {!! nl2br(e($p->alasan_penolakan)) !!}
-  </div>
-@endif
+      @if ($p->alasan_penolakan)
+        <div class="alert alert-{{ $warna }} mt-3">
+          {!! nl2br(e($p->alasan_penolakan)) !!}
+        </div>
+      @endif
 
+      <!-- Status Verifikasi Berkas -->
+      @if($p->status_verifikasi)
+        <div class="verification-status {{ $p->status_verifikasi }} mt-3">
+          <h6 class="fw-bold mb-2">Status Verifikasi Berkas:</h6>
+          @if($p->status_verifikasi === 'diterima')
+            <p class="mb-2"><strong>✅ Berkas Diterima</strong></p>
+            <p class="mb-0" style="font-size: 13px;">
+              Selamat! Berkas Anda telah lolos verifikasi. Silakan pantau email untuk informasi tahap selanjutnya.
+            </p>
+          @elseif($p->status_verifikasi === 'ditolak')
+            <p class="mb-2"><strong>❌ Berkas Ditolak</strong></p>
+            <p class="mb-0" style="font-size: 13px;">
+              Berkas Anda belum memenuhi persyaratan. Silakan periksa email untuk detail dan panduan perbaikan.
+            </p>
+          @else
+            <p class="mb-2"><strong>⏳ Sedang Diverifikasi</strong></p>
+            <p class="mb-0" style="font-size: 13px;">
+              Berkas Anda sedang dalam proses verifikasi oleh tim kami. Harap tunggu notifikasi lebih lanjut.
+            </p>
+          @endif
+
+          @if($p->catatan_admin)
+            <div class="mt-2 p-2" style="background: rgba(0,0,0,0.05); border-radius: 4px;">
+              <small><strong>Catatan Tim HR:</strong></small>
+              <small class="d-block mt-1">{{ $p->catatan_admin }}</small>
+            </div>
+          @endif
+        </div>
+      @endif
     </div>
 
     <!-- Step Proses -->
     <div class="col-md-6">
       <div class="status-tracker text-center">
         <div>
-          <span class="step active"></span>
-          <span class="step"></span>
-          <span class="step"></span>
-          <span class="step"></span>
+          @php
+            // Logika untuk menentukan status setiap step
+            $step1Class = 'step';
+            $step2Class = 'step';
+            $step3Class = 'step';
+            $step4Class = 'step';
+
+            if($p->status_verifikasi === 'diterima') {
+              $step1Class .= ' completed';
+              $step2Class .= ' active';
+            } elseif($p->status_verifikasi === 'ditolak') {
+              $step1Class .= ' rejected';
+            } else {
+              $step1Class .= ' active';
+            }
+          @endphp
+          
+          <span class="{{ $step1Class }}"></span>
+          <span class="{{ $step2Class }}"></span>
+          <span class="{{ $step3Class }}"></span>
+          <span class="{{ $step4Class }}"></span>
         </div>
         <div class="step-labels">
           <span>Seleksi Berkas</span>
@@ -137,16 +216,16 @@
 
         <!-- Legend -->
         <div class="legend text-start mt-4">
-          <p><span class="diproses"></span> Diproses</p>
+          <p><span class="diproses"></span> Sedang Diproses</p>
+          <p><span class="diterima"></span> Selesai/Diterima</p>
           <p><span class="ditolak"></span> Ditolak</p>
-          <p><span class="diterima"></span> Diterima</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ✅ Footer -->
+<!-- Footer -->
 @include('partials.footer')
 
 </body>

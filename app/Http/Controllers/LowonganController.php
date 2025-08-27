@@ -3,106 +3,146 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use App\Models\Lowongan;
 use App\Models\Lamaran;
 
 class LowonganController extends Controller
 {
+    /**
+     * Menampilkan daftar lowongan untuk pelamar
+     */
     public function index()
     {
-        $lowongans = Lowongan::where('is_aktif', true)->latest()->get();
-        return view('lowongan', compact('lowongans'));
+        $lowongans = Lowongan::where('is_active', true)
+            ->latest()
+            ->get();
+
+        return view('lowongan.index', compact('lowongans'));
     }
 
+    /**
+     * Menampilkan detail lowongan
+     */
     public function show($slug)
     {
         $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
-        return view('detail-lowongan', compact('lowongan'));
-    }
+        
+        $user = Auth::user();
+        $sudahMelamar = false;
+        $profileComplete = true;
+        $missingFields = [];
 
-    public function apply($slug)
-    {
-        $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
-        $userId = Auth::id();
+        if ($user && $user->isPelamar()) {
+            // Cek apakah sudah melamar
+            $sudahMelamar = Lamaran::where('user_id', $user->id)
+                ->where('lowongan_id', $lowongan->id)
+                ->exists();
 
-        $sudahAda = Lamaran::where('user_id', $userId)
-                           ->where('lowongan_id', $lowongan->id)
-                           ->first();
-
-        if ($sudahAda) {
-            return redirect()->route('pelamar.lamaran')
-                             ->with('warning', 'Kamu sudah melamar pada lowongan ini.');
+            // Cek kelengkapan profil
+            $profileComplete = $user->hasCompleteProfile();
+            
+            if (!$profileComplete) {
+                $missingFields = $user->getMissingProfileFields();
+            }
         }
 
+        return view('lowongan.detail', compact(
+            'lowongan', 
+            'sudahMelamar', 
+            'profileComplete', 
+            'missingFields'
+        ));
+    }
+
+    /**
+     * Process lamaran - dengan validasi profil
+     */
+    public function apply(Request $request, $slug)
+    {
+        $user = Auth::user();
+        $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
+
+        // Validasi role user
+        if (!$user->isPelamar()) {
+            return redirect()->back()->with('error', 'Hanya pelamar yang dapat melamar lowongan.');
+        }
+
+        // Validasi profil lengkap
+        if (!$user->hasCompleteProfile()) {
+            $missingFields = $user->getMissingProfileFields();
+            $message = 'Profil Anda belum lengkap. Silakan lengkapi: ' . implode(', ', $missingFields);
+            
+            return redirect()->route('pelamar.profil')
+                ->with('warning', $message)
+                ->with('missing_fields', $missingFields);
+        }
+
+        // Cek apakah sudah pernah melamar
+        $existingLamaran = Lamaran::where('user_id', $user->id)
+            ->where('lowongan_id', $lowongan->id)
+            ->first();
+
+        if ($existingLamaran) {
+            return redirect()->back()->with('info', 'Anda sudah melamar posisi ini sebelumnya.');
+        }
+
+        // Buat lamaran baru
         Lamaran::create([
-            'user_id'     => $userId,
+            'user_id' => $user->id,
             'lowongan_id' => $lowongan->id,
-            'status'      => 'diproses',
+            'status' => 'diproses',
+            'status_verifikasi' => 'belum'
         ]);
 
         return redirect()->route('pelamar.lamaran')
-                         ->with('success', 'Lamaran berhasil dikirim.');
+            ->with('success', 'Lamaran Anda berhasil dikirim! Silakan pantau status lamaran di halaman ini.');
     }
 
+    // Admin methods...
     public function adminIndex()
     {
         $lowongans = Lowongan::latest()->get();
-        return view('admin.hrga.lowonganhrga', compact('lowongans'));
+        return view('admin.lowongan.index', compact('lowongans'));
     }
 
     public function create()
     {
-        return view('admin.hrga.create-lowongan-hrga');
+        return view('admin.lowongan.create');
     }
 
     public function store(Request $request)
     {
-        // dd($request->all());
-
         $request->validate([
-            'judul'       => 'required|string|max:255',
-            'deskripsi'   => 'required|string',
-            'departemen'  => 'required|string|max:100',
-            'batas_akhir' => 'required|date',
-            'is_aktif'    => 'nullable',
-            'foto'        => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'judul' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'requirements' => 'required|string',
+            'lokasi' => 'required|string|max:255',
         ]);
 
-        $data = [
-            'judul'       => $request->judul,
-            'slug'        => Str::slug($request->judul),
-            'deskripsi'   => $request->deskripsi,
-            'departemen'  => $request->departemen,
-            'batas_akhir' => $request->batas_akhir,
-            'is_aktif'    => $request->has('is_aktif'),
-        ];
-
-        if ($request->hasFile('foto')) {
-            $file = $request->file('foto');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('public/lowongan', $filename);
-            $data['foto'] = $filename;
-        }
-
-        Lowongan::create($data);
+        Lowongan::create([
+            'judul' => $request->judul,
+            'slug' => \Str::slug($request->judul),
+            'deskripsi' => $request->deskripsi,
+            'requirements' => $request->requirements,
+            'lokasi' => $request->lokasi,
+            'is_active' => true
+        ]);
 
         return redirect()->route('admin.hrga.lowongan.index')
-                         ->with('success', 'Lowongan berhasil ditambahkan.');
+            ->with('success', 'Lowongan berhasil ditambahkan.');
     }
 
     public function adminShow($slug)
     {
         $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
-        return view('admin.hrga.detail-lowongan-hrga', compact('lowongan'));
+        return view('admin.lowongan.detail', compact('lowongan'));
     }
 
     public function edit($slug)
     {
         $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
-        return view('admin.hrga.edit-lowongan-hrga', compact('lowongan'));
+        return view('admin.lowongan.edit', compact('lowongan'));
     }
 
     public function update(Request $request, $slug)
@@ -110,54 +150,30 @@ class LowonganController extends Controller
         $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
 
         $request->validate([
-            'judul'       => 'required|string|max:255',
-            'deskripsi'   => 'required|string',
-            'departemen'  => 'required|string|max:100',
-            'batas_akhir' => 'required|date',
-            'is_aktif'    => 'nullable',
-            'foto'        => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'judul' => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'requirements' => 'required|string',
+            'lokasi' => 'required|string|max:255',
         ]);
 
-        $data = [
-            'judul'       => $request->judul,
-            'slug'        => Str::slug($request->judul),
-            'deskripsi'   => $request->deskripsi,
-            'departemen'  => $request->departemen,
-            'batas_akhir' => $request->batas_akhir,
-            'is_aktif'    => $request->has('is_aktif'),
-        ];
+        $lowongan->update([
+            'judul' => $request->judul,
+            'slug' => \Str::slug($request->judul),
+            'deskripsi' => $request->deskripsi,
+            'requirements' => $request->requirements,
+            'lokasi' => $request->lokasi,
+        ]);
 
-        if ($request->hasFile('foto')) {
-            if ($lowongan->foto && Storage::exists('public/lowongan/' . $lowongan->foto)) {
-                Storage::delete('public/lowongan/' . $lowongan->foto);
-            }
-
-            $file = $request->file('foto');
-            $filename = time() . '_' . $file->getClientOriginalName();
-            $file->storeAs('public/lowongan', $filename);
-            $data['foto'] = $filename;
-        } else {
-            // 🛠️ Tetap gunakan foto lama jika tidak upload foto baru
-            $data['foto'] = $lowongan->foto;
-        }
-
-        $lowongan->update($data);
-
-        return redirect()->route('admin.hrga.lowongan.edit', $lowongan->slug)
-                         ->with('success', 'Lowongan berhasil diperbarui.');
+        return redirect()->route('admin.hrga.lowongan.index')
+            ->with('success', 'Lowongan berhasil diperbarui.');
     }
 
     public function destroy($slug)
     {
         $lowongan = Lowongan::where('slug', $slug)->firstOrFail();
-
-        if ($lowongan->foto && Storage::exists('public/lowongan/' . $lowongan->foto)) {
-            Storage::delete('public/lowongan/' . $lowongan->foto);
-        }
-
         $lowongan->delete();
 
         return redirect()->route('admin.hrga.lowongan.index')
-                         ->with('success', 'Lowongan berhasil dihapus.');
+            ->with('success', 'Lowongan berhasil dihapus.');
     }
 }

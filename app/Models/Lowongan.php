@@ -4,23 +4,46 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Lowongan extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        'judul',
-        'slug',
+        'posisi',
         'deskripsi',
-        'departemen',
+        'departement',
         'batas_akhir',
-        'is_aktif',
-        'foto',
+        'status',
+        'foto'
     ];
 
-    public function lamarans()
+    protected $dates = [
+        'batas_akhir'
+    ];
+
+    public function getBatasAkhirFormattedAttribute()
     {
-        return $this->hasMany(Lamaran::class);
+        return $this->batas_akhir ? Carbon::parse($this->batas_akhir)->format('d M Y') : null;
+    }
+
+    public function getIsActiveAttribute()
+    {
+        return $this->batas_akhir >= Carbon::now()->toDateString() && $this->status === 'aktif';
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'aktif')
+                    ->where('batas_akhir', '>=', Carbon::now()->toDateString());
+    }
+    
+    public function getFotoUrlAttribute()
+    {
+        if ($this->foto) {
+            return asset('storage/lowongans/' . $this->foto);
+        }
+        return asset('images/default-job.jpg');
     }
 }
