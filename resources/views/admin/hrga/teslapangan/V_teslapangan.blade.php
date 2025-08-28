@@ -123,7 +123,6 @@
   @include('layouts.navbaradmin')
 
   <div class="main-container">
-    <!-- Sidebar -->
     <aside>
       <div class="profile">
         <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Foto Profil" />
@@ -134,12 +133,11 @@
         <a href="{{ route('admin.hrga.rekrutmen') }}">Verifikasi Berkas</a>
         <a href="{{ route('admin.hrga.tes.lapangan') }}" class="active">Tes Lapangan</a>
         <a href="{{ route('admin.hrga.tes.pengalaman') }}">Tes Pengalaman</a>
-        <a href="{{ route('admin.hrga.nilai.akhir') }}">Nilai Akhir</a>
+        <a href="{{ route('admin.hrga.nilai.akhir') }}">Interview</a>
         <a href="{{ route('admin.hrga.approval') }}">Approval</a>
       </nav>
     </aside>
 
-    <!-- Main Content -->
     <main>
       <h3>Penilaian Tes Lapangan</h3>
 
@@ -242,7 +240,6 @@
     </main>
   </div>
 
-  <!-- Modal Input/Edit Nilai -->
   <div class="modal fade" id="nilaiModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
@@ -250,8 +247,7 @@
           <h5 class="modal-title fw-bold" id="nilaiModalTitle">Input Nilai Tes Lapangan</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        
-        <!-- Profil Section -->
+
         <div class="profil-section mx-4">
           <h6 class="fw-bold mb-3">Profil Pelamar</h6>
           <div class="row">
@@ -290,8 +286,7 @@
               <input type="file" class="form-control" id="berkas_nilai" name="berkas_nilai" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
               <div class="form-text">Format: PDF, DOC, DOCX, JPG, JPEG, PNG. Max: 10MB</div>
             </div>
-            
-            <!-- Field Tanggal Tes Pengalaman - Hanya muncul jika nilai >= 70 -->
+
             <div class="mb-3 form-highlight" id="tgl_tespengalaman_container" style="display: none;">
               <label for="tgl_tespengalaman" class="form-label">
                 <i class="fas fa-calendar-alt me-2"></i>Tanggal Tes Pengalaman (Opsional)
@@ -362,7 +357,6 @@
       
       if (data.nilai_teslapangan && data.nilai_teslapangan > 0) {
         document.getElementById('nilai_teslapangan').value = data.nilai_teslapangan;
-        // Trigger event untuk menampilkan field tgl_tespengalaman jika nilai >= 70
         if (data.nilai_teslapangan >= 70) {
           document.getElementById('tgl_tespengalaman_container').style.display = 'block';
         }
@@ -394,15 +388,13 @@
       document.getElementById('nilaiModalTitle').textContent = 'Input Nilai Tes Lapangan';
       document.getElementById('btnSimpan').textContent = 'Simpan';
       
-      // Clear form
       document.getElementById('lamaran_id').value = lamaranId;
       document.getElementById('nilai_teslapangan').value = '';
       document.getElementById('ket_lapangan').value = '';
       document.getElementById('berkas_nilai').value = '';
       document.getElementById('tgl_tespengalaman').value = '';
       document.getElementById('tgl_tespengalaman_container').style.display = 'none';
-      
-      // Load profil data dan show modal
+
       fetch(`/admin/hrga/tes-lapangan/${lamaranId}`, {
         method: 'GET',
         headers: {
@@ -430,7 +422,6 @@
       document.getElementById('nilaiModalTitle').textContent = 'Edit Nilai Tes Lapangan';
       document.getElementById('btnSimpan').textContent = 'Update';
       
-      // Load data dan show modal
       fetch(`/admin/hrga/tes-lapangan/${lamaranId}`, {
         method: 'GET',
         headers: {
@@ -479,7 +470,6 @@
       }
     }
 
-    // Form submission handler
     document.getElementById('formNilai').addEventListener('submit', function(e) {
       e.preventDefault();
       
@@ -488,12 +478,10 @@
       const nilai = parseFloat(formData.get('nilai_teslapangan'));
       const tglTesPengalaman = formData.get('tgl_tespengalaman');
       
-      // Debug log untuk memastikan data dikirim
       console.log('Form data being sent:');
       console.log('Nilai:', nilai);
       console.log('Tanggal tes pengalaman:', tglTesPengalaman);
-      
-      // Konfirmasi berdasarkan nilai
+
       let confirmMessage = `Nilai yang diinput: ${nilai}\n\n`;
       if (nilai < 70) {
         confirmMessage += 'PERHATIAN: Nilai di bawah 70 akan otomatis TIDAK LOLOS dan pelamar akan menerima email penolakan.\n\nApakah Anda yakin ingin melanjutkan?';
@@ -509,11 +497,9 @@
         return;
       }
       
-      // Disable button dan ubah text
       submitBtn.disabled = true;
       submitBtn.textContent = 'Menyimpan...';
-      
-      // Submit form
+
       fetch('/admin/hrga/tes-lapangan', {
         method: 'POST',
         headers: {
@@ -537,13 +523,11 @@
           
           showAlert('success', message);
           
-          // Close modal
           const nilaiModal = bootstrap.Modal.getInstance(document.getElementById('nilaiModal'));
           if (nilaiModal) {
             nilaiModal.hide();
           }
           
-          // Reload page after 2 seconds
           setTimeout(() => location.reload(), 2000);
         } else {
           showAlert('danger', data.message || 'Terjadi kesalahan saat menyimpan nilai.');
@@ -554,7 +538,7 @@
         showAlert('danger', 'Terjadi kesalahan koneksi: ' + error.message);
       })
       .finally(() => {
-        // Re-enable button
+
         submitBtn.disabled = false;
         const isEdit = document.getElementById('nilaiModalTitle').textContent.includes('Edit');
         submitBtn.textContent = isEdit ? 'Update' : 'Simpan';
@@ -562,7 +546,7 @@
     });
 
     function showAlert(type, message) {
-      // Remove existing alerts
+
       const existingAlerts = document.querySelectorAll('.alert');
       existingAlerts.forEach(alert => alert.remove());
       
@@ -574,12 +558,11 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       `;
       
-      // Insert alert
+
       const main = document.querySelector('main');
       const h3 = main.querySelector('h3');
       main.insertBefore(alertDiv, h3.nextSibling);
       
-      // Auto remove after 5 seconds
       setTimeout(() => {
         if (alertDiv.parentNode) {
           alertDiv.remove();
@@ -587,7 +570,6 @@
       }, 5000);
     }
 
-    // Event listener untuk menampilkan field tanggal tes pengalaman
     document.getElementById('nilai_teslapangan').addEventListener('input', function() {
       const nilai = parseFloat(this.value) || 0;
       const tglContainer = document.getElementById('tgl_tespengalaman_container');
@@ -600,7 +582,6 @@
       }
     });
 
-    // Event listener untuk clear field saat modal ditutup
     document.getElementById('nilaiModal').addEventListener('hidden.bs.modal', function () {
       document.getElementById('tgl_tespengalaman_container').style.display = 'none';
       document.getElementById('tgl_tespengalaman').value = '';

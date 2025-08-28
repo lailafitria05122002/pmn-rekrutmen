@@ -102,7 +102,6 @@
   @include('layouts.navbaradmin')
 
   <div class="main-container">
-    <!-- Sidebar -->
     <aside>
       <div class="profile">
         <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Foto Profil" />
@@ -113,12 +112,11 @@
         <a href="{{ route('admin.hrga.rekrutmen') }}" class="{{ request()->routeIs('admin.hrga.rekrutmen') ? 'active' : '' }}">Verifikasi Berkas</a>
         <a href="{{ route('admin.hrga.rekrutmen.tes.lapangan') }}" class="{{ request()->routeIs('admin.hrga.rekrutmen.tes.lapangan') ? 'active' : '' }}">Tes Lapangan</a>
         <a href="{{ route('admin.hrga.rekrutmen.tes.pengalaman') }}" class="{{ request()->routeIs('admin.hrga.rekrutmen.tes.pengalaman') ? 'active' : '' }}">Tes Pengalaman</a>
-        <a href="{{ route('admin.hrga.rekrutmen.nilai.akhir') }}" class="{{ request()->routeIs('admin.hrga.rekrutmen.nilai.akhir') ? 'active' : '' }}">Nilai Akhir</a>
+        <a href="{{ route('admin.hrga.rekrutmen.nilai.akhir') }}" class="{{ request()->routeIs('admin.hrga.rekrutmen.nilai.akhir') ? 'active' : '' }}">Interview</a>
         <a href="{{ route('admin.hrga.rekrutmen.approval') }}" class="{{ request()->routeIs('admin.hrga.rekrutmen.approval') ? 'active' : '' }}">Approval</a>
       </nav>
     </aside>
 
-    <!-- Main Content -->
     <main>
       <h3>Verifikasi Berkas</h3>
 
@@ -204,7 +202,6 @@
     </main>
   </div>
 
-  <!-- Modal Berkas -->
   <div class="modal fade" id="berkasModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #CCF4FE;">
@@ -235,7 +232,7 @@
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Terima -->
+
   <div class="modal fade" id="modalKonfirmasiTerima" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
@@ -258,7 +255,7 @@
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Tolak -->
+
   <div class="modal fade" id="modalKonfirmasiTolak" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
@@ -282,12 +279,10 @@
   @include('partials.footer')
 
   <script>
-    // Variables
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let selectedPelamarId = null;
     let selectedVerifikasiCell = null;
 
-    // Set minimum date untuk input tanggal (besok)
     document.addEventListener('DOMContentLoaded', function() {
       const today = new Date();
       const tomorrow = new Date(today);
@@ -296,7 +291,6 @@
       document.getElementById('tgl-teslapangan').setAttribute('min', minDate);
     });
 
-    // Show modal berkas
     function showModal(data) {
       document.getElementById("modal-nama").textContent = data.nama || '-';
       document.getElementById("modal-email").textContent = data.email || '-';
@@ -304,8 +298,7 @@
       document.getElementById("modal-alamat").textContent = data.alamat || '-';
       document.getElementById("modal-pendidikan").textContent = data.pendidikan || '-';
       document.getElementById("modal-sosial").textContent = data.sosial || '-';
-      
-      // Handle file links
+
       const baseUrl = '/storage/berkas/';
       
       if (data.cv) {
@@ -349,13 +342,11 @@
       }
     }
 
-    // Event listeners untuk tombol verifikasi
     document.querySelectorAll('.btn-terima').forEach(btn => {
       btn.addEventListener('click', function () {
         selectedVerifikasiCell = this.closest('.verifikasi-cell');
         selectedPelamarId = this.closest('tr').dataset.pelamarId;
-        
-        // Reset form
+
         document.getElementById('tgl-teslapangan').value = '';
       });
     });
@@ -365,16 +356,13 @@
         selectedVerifikasiCell = this.closest('.verifikasi-cell');
         selectedPelamarId = this.closest('tr').dataset.pelamarId;
         
-        // Reset form
         document.getElementById('catatan-tolak').value = '';
       });
     });
 
-    // Function untuk kirim verifikasi
     function kirimStatusVerifikasi(status, catatan = '', tglTesLapangan = '') {
       if (!selectedPelamarId || !selectedVerifikasiCell) return;
 
-      // Disable buttons sementara
       const terima = document.getElementById('btn-konfirmasi-terima');
       const tolak = document.getElementById('btn-konfirmasi-tolak');
       terima.disabled = true;
@@ -401,24 +389,21 @@
       .then(response => response.json())
       .then(data => {
         if (data.success) {
-          // Update UI
           const badgeClass = status === 'diterima' ? 'bg-success' : 'bg-danger';
           const badgeText = status === 'diterima' ? 'Diterima' : 'Ditolak';
           
           selectedVerifikasiCell.innerHTML = '<small class="text-muted">Sudah diverifikasi</small>';
-          
-          // Update status badge dengan info tanggal tes jika diterima
+
           const statusCell = selectedVerifikasiCell.closest('tr').children[5];
           let statusHtml = `<span class="badge ${badgeClass}">${badgeText}</span>`;
           if (status === 'diterima' && data.data.tgl_teslapangan) {
             statusHtml += `<br><small class="text-muted">Tes: ${data.data.tgl_teslapangan}</small>`;
           }
           statusCell.innerHTML = statusHtml;
-          
-          // Show success message
+
           showAlert('success', data.message);
           
-          // Close modals
+
           const modals = document.querySelectorAll('.modal.show');
           modals.forEach(modal => {
             const modalInstance = bootstrap.Modal.getInstance(modal);
@@ -434,17 +419,14 @@
         showAlert('danger', 'Terjadi kesalahan koneksi.');
       })
       .finally(() => {
-        // Re-enable buttons
         terima.disabled = false;
         tolak.disabled = false;
-        
-        // Reset variables
+
         selectedPelamarId = null;
         selectedVerifikasiCell = null;
       });
     }
 
-    // Event listeners untuk konfirmasi
     document.getElementById('btn-konfirmasi-terima').addEventListener('click', function () {
       const tglTesLapangan = document.getElementById('tgl-teslapangan').value;
       
@@ -452,8 +434,7 @@
         showAlert('warning', 'Tanggal tes lapangan wajib diisi!');
         return;
       }
-      
-      // Validasi tanggal tidak boleh hari ini atau sebelumnya
+
       const today = new Date();
       const selectedDate = new Date(tglTesLapangan);
       today.setHours(0, 0, 0, 0);
@@ -478,7 +459,6 @@
       kirimStatusVerifikasi('ditolak', catatan);
     });
 
-    // Function untuk show alert
     function showAlert(type, message) {
       const alertDiv = document.createElement('div');
       alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
@@ -490,7 +470,6 @@
       const main = document.querySelector('main');
       main.insertBefore(alertDiv, main.firstElementChild.nextSibling);
       
-      // Auto remove after 5 seconds
       setTimeout(() => {
         alertDiv.remove();
       }, 5000);

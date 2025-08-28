@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\Hrga\AdminHrgaController;
 use App\Http\Controllers\Admin\Hrga\LowControllerAdmHrga;
 use App\Http\Controllers\Admin\Hrga\C_RekrutmentController;
 use App\Http\Controllers\Admin\Hrga\C_TestLapanganController;
+use App\Http\Controllers\Admin\Hrga\C_TestPengalamanController;
 use App\Http\Controllers\Admin\Hrga\C_NilaiAkhirController;
 use App\Http\Controllers\Admin\Hrga\C_ApprovalController;
 use App\Http\Controllers\AdminSheController;
@@ -102,17 +103,17 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
         Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');
     });
 
-    // PERBAIKAN: Tambahkan routes yang hilang dan pastikan konsistensi naming
     Route::get('/tes-lapangan', [C_TestLapanganController::class, 'index'])->name('tes.lapangan');
     Route::post('/tes-lapangan', [C_TestLapanganController::class, 'store'])->name('tes.lapangan.store');
-    Route::get('/tes-lapangan/{id}', [C_TestLapanganController::class, 'show'])->name('tes.lapangan.show'); // ROUTE YANG DIPERLUKAN
+    Route::get('/tes-lapangan/{id}', [C_TestLapanganController::class, 'show'])->name('tes.lapangan.show'); 
     Route::delete('/tes-lapangan/{id}', [C_TestLapanganController::class, 'destroy'])->name('tes.lapangan.destroy');
-    Route::get('/tes-lapangan/{id}/download', [C_TestLapanganController::class, 'downloadBerkas'])->name('tes.lapangan.download'); // PERBAIKAN NAMA ROUTE
+    Route::get('/tes-lapangan/{id}/download', [C_TestLapanganController::class, 'downloadBerkas'])->name('tes.lapangan.download'); 
     
     Route::get('/tes-pengalaman', [C_TestPengalamanController::class, 'index'])->name('tes.pengalaman');
     Route::post('/tes-pengalaman', [C_TestPengalamanController::class, 'store'])->name('tes.pengalaman.store');
     Route::get('/tes-pengalaman/{id}', [C_TestPengalamanController::class, 'show'])->name('tes.pengalaman.show');
-    Route::delete('/tes-pengalaman/{id}', [C_TestPengalamanController::class, 'destroy'])->name('tes.pengalaman.destroy');  
+    Route::delete('/tes-pengalaman/{id}', [C_TestPengalamanController::class, 'destroy'])->name('tes.pengalaman.destroy');
+    Route::get('/tes-pengalaman/{id}/download', [C_TestPengalamanController::class, 'downloadBerkas'])->name('tes.pengalaman.download');
     
     Route::get('/nilai-akhir', [C_NilaiAkhirController::class, 'index'])->name('nilai.akhir');
     Route::get('/nilai-akhir/{id}', [C_NilaiAkhirController::class, 'show'])->name('nilai.akhir.show');
@@ -122,7 +123,6 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
     Route::get('/approval/{id}', [C_ApprovalController::class, 'show'])->name('approval.show');
     Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');  
     
-    // API Statistics Routes
     Route::prefix('api/stats')->name('api.stats.')->group(function () {
         Route::get('/rekrutmen', [C_RekrutmentController::class, 'getStatistics'])->name('rekrutmen');
         Route::get('/tes-lapangan', [C_TestLapanganController::class, 'getStatistics'])->name('tes.lapangan');
