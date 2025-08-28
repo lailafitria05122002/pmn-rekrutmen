@@ -31,7 +31,7 @@ class C_TestLapanganController extends Controller
                 'user_id' => $lamaran->user_id,
                 'nama' => $lamaran->user->name,
                 'email' => $lamaran->user->email,
-                'posisi' => $lamaran->lowongan->judul ?? '-',
+                'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
                 
                 // Data dari profil untuk ditampilkan saat update

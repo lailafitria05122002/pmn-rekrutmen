@@ -40,7 +40,7 @@ class C_RekrutmentController extends Controller
                 'tambahan' => $lamaran->user->profil->dokumen_tambahan ?? null,
                 'sertif' => $lamaran->user->profil->sertifikat ?? null,
                 'status_verifikasi' => $lamaran->status_verifikasi ?? 'belum',
-                'posisi' => $lamaran->lowongan->judul ?? '-',
+                'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
             ];
         });
@@ -109,7 +109,7 @@ class C_RekrutmentController extends Controller
                 'ijazah' => $lamaran->user->profil->ijazah ?? null,
                 'tambahan' => $lamaran->user->profil->dokumen_tambahan ?? null,
                 'sertif' => $lamaran->user->profil->sertifikat ?? null,
-                'posisi' => $lamaran->lowongan->judul ?? '-',
+                'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
                 'status_verifikasi' => $lamaran->status_verifikasi,
                 'catatan_admin' => $lamaran->catatan_admin

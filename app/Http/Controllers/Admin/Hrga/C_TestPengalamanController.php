@@ -32,7 +32,7 @@ class C_TestPengalamanController extends Controller
                 'user_id' => $lamaran->user_id,
                 'nama' => $lamaran->user->name,
                 'email' => $lamaran->user->email,
-                'posisi' => $lamaran->lowongan->judul ?? '-',
+                'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
                 'nilai_lapangan' => $lamaran->nilai_teslapangan ?? 0,
                 
