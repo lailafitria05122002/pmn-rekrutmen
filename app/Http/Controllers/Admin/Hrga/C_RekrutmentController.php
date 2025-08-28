@@ -7,7 +7,7 @@ use App\Models\Lamaran;
 use App\Http\Requests\VerifikasiBerkasStoreRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\StatusVerifikasiMail;
+use App\Mail\VerifikasiBerkasMail;
 
 class C_RekrutmentController extends Controller
 {
@@ -65,7 +65,7 @@ class C_RekrutmentController extends Controller
             // Kirim email notifikasi ke pelamar
             try {
                 Mail::to($lamaran->user->email)->send(
-                    new StatusVerifikasiMail($lamaran->user, $status, $catatan)
+                    new VerifikasiBerkasMail($lamaran->user, $status, $catatan)
                 );
             } catch (\Exception $e) {
                 // Log error tapi jangan gagalkan proses

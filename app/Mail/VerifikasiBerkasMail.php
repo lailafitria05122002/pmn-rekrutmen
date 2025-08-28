@@ -6,21 +6,35 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Lamaran;
+use App\Models\User;
 
 class VerifikasiBerkasMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $lamaran;
+    public $user;
     public $status;
+    public $catatan;
 
-    public function __construct(Lamaran $lamaran, $status)
+    /**
+     * Create a new message instance.
+     *
+     * @param User $user
+     * @param string $status
+     * @param string|null $catatan
+     */
+    public function __construct(User $user, $status, $catatan = null)
     {
-        $this->lamaran = $lamaran;
+        $this->user = $user;
         $this->status = $status;
+        $this->catatan = $catatan;
     }
 
+    /**
+     * Build the message.
+     *
+     * @return $this
+     */
     public function build()
     {
         $subject = $this->status === 'diterima' 
@@ -31,8 +45,9 @@ class VerifikasiBerkasMail extends Mailable
                     ->subject($subject)
                     ->view('emails.verifikasi-berkas')
                     ->with([
-                        'lamaran' => $this->lamaran,
+                        'user' => $this->user,
                         'status' => $this->status,
+                        'catatan' => $this->catatan,
                         'companyName' => 'PT. Putra Maga Nanditama'
                     ]);
     }

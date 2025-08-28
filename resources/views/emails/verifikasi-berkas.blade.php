@@ -100,38 +100,6 @@
             margin-bottom: 8px;
         }
         
-        .lamaran-info {
-            background-color: #f8fafc;
-            border: 1px solid #e5e7eb;
-            padding: 12px;
-            margin: 16px 0;
-            border-radius: 4px;
-        }
-        
-        .lamaran-info h4 {
-            color: #1e40af;
-            font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        
-        .info-row {
-            display: flex;
-            margin-bottom: 4px;
-        }
-        
-        .info-label {
-            font-weight: 500;
-            color: #374151;
-            width: 100px;
-            font-size: 12px;
-        }
-        
-        .info-value {
-            color: #64748b;
-            font-size: 12px;
-        }
-        
         .next-steps {
             background-color: #eff6ff;
             border-left: 4px solid #3b82f6;
@@ -156,6 +124,27 @@
             font-size: 12px;
             color: #64748b;
             margin-bottom: 4px;
+        }
+
+        .catatan-admin {
+            background-color: #f8fafc;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 4px;
+        }
+        
+        .catatan-admin h4 {
+            color: #1e40af;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .catatan-admin p {
+            font-size: 12px;
+            color: #64748b;
+            margin: 8px 0;
         }
         
         .cta-button {
@@ -230,12 +219,11 @@
         
         <div class="email-body">
             <div class="greeting">
-                Halo {{ $lamaran->user->name }},
+                Halo {{ $user->name }},
             </div>
             
             <div class="message">
-                Kami telah menyelesaikan proses verifikasi berkas lamaran Anda untuk posisi 
-                <strong>{{ $lamaran->lowongan->judul }}</strong> di {{ $companyName }}.
+                Kami telah menyelesaikan proses verifikasi berkas lamaran Anda di {{ $companyName }}.
             </div>
             
             <div class="status-box">
@@ -255,34 +243,10 @@
                 </p>
             </div>
 
-            <div class="lamaran-info">
-                <h4>Detail Lamaran:</h4>
-                <div class="info-row">
-                    <span class="info-label">Posisi:</span>
-                    <span class="info-value">{{ $lamaran->lowongan->judul }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Tanggal Apply:</span>
-                    <span class="info-value">{{ $lamaran->created_at->format('d F Y') }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Status:</span>
-                    <span class="info-value">
-                        @if($status === 'diterima')
-                            <strong style="color: #059669;">Berkas Diterima</strong>
-                        @else
-                            <strong style="color: #dc2626;">Berkas Ditolak</strong>
-                        @endif
-                    </span>
-                </div>
-            </div>
-
-            @if($lamaran->catatan_admin)
-                <div class="next-steps">
+            @if($catatan)
+                <div class="catatan-admin">
                     <h4>Catatan dari Tim Rekrutmen:</h4>
-                    <p style="font-size: 12px; color: #64748b; margin: 8px 0;">
-                        {{ $lamaran->catatan_admin }}
-                    </p>
+                    <p>{{ $catatan }}</p>
                 </div>
             @endif
             
@@ -303,7 +267,7 @@
                         <li>Periksa kembali kelengkapan berkas yang dibutuhkan</li>
                         <li>Pastikan format dan kualitas dokumen sesuai ketentuan</li>
                         <li>Anda dapat mendaftar kembali setelah melengkapi berkas</li>
-                        <li>Pantau lowongan terbaru di website kami</li>
+                        <li>Panteng lowongan terbaru di website kami</li>
                     </ul>
                 </div>
             @endif
