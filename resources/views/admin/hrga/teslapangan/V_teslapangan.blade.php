@@ -5,6 +5,7 @@
   <title>Tes Lapangan - Admin HRGA</title>
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -83,6 +84,37 @@
     .badge {
       font-size: 12px;
     }
+    .profil-section {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .btn-download {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+    }
+    .table-container {
+      position: relative;
+    }
+    .btn-group .btn {
+      margin: 0 2px;
+    }
+    .text-file-link {
+      color: #0077B6;
+      text-decoration: none;
+    }
+    .text-file-link:hover {
+      text-decoration: underline;
+    }
+    .form-highlight {
+      background-color: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 5px;
+      padding: 15px;
+    }
   </style>
 </head>
 <body>
@@ -125,7 +157,7 @@
         </div>
       @endif
 
-      <div class="card p-3">
+      <div class="card p-3 table-container">
         <table class="table table-bordered">
           <thead class="table-light">
             <tr>
@@ -150,7 +182,9 @@
                 <td>{{ $p->posisi }}</td>
                 <td>{{ $p->tanggal_apply }}</td>
                 <td class="text-center">
-                  <span class="icon-profile text-info" data-bs-toggle="modal" data-bs-target="#profilModal" onclick='showProfilModal(@json($p))' title="Lihat Profil">👤</span>
+                  <button class="btn btn-link p-0" onclick="showProfilInForm({{ $p->id }})" title="Lihat Profil">
+                    <i class="fas fa-user" style="font-size: 18px; color: #0077B6;"></i>
+                  </button>
                 </td>
                 <td class="text-center">
                   @if($p->status_tes == 'sudah_dinilai')
@@ -168,10 +202,23 @@
                 </td>
                 <td class="text-center">
                   @if($p->status_tes == 'sudah_dinilai')
-                    <button class="btn btn-primary btn-sm me-1" onclick="editNilai({{ $p->id }}, {{ $p->nilai_teslapangan }}, '{{ $p->ket_lapangan }}')">Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="hapusNilai({{ $p->id }})">Hapus</button>
+                    <div class="btn-group" role="group">
+                      <button class="btn btn-outline-primary btn-sm" onclick="editNilai({{ $p->id }})" title="Edit Nilai">
+                        <i class="fas fa-edit"></i>
+                      </button>
+                      @if($p->berkas_nilai)
+                        <a href="{{ route('admin.hrga.tes.lapangan.download', $p->id) }}" class="btn btn-outline-info btn-sm" title="Download Berkas">
+                          <i class="fas fa-download"></i>
+                        </a>
+                      @endif
+                      <button class="btn btn-outline-danger btn-sm" onclick="hapusNilai({{ $p->id }})" title="Hapus Nilai">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </div>
                   @else
-                    <button class="btn btn-success btn-sm" onclick="tambahNilai({{ $p->id }})">Beri Nilai</button>
+                    <button class="btn btn-success btn-sm" onclick="tambahNilai({{ $p->id }})">
+                      <i class="fas fa-plus me-1"></i>Beri Nilai
+                    </button>
                   @endif
                 </td>
               </tr>
@@ -195,57 +242,65 @@
     </main>
   </div>
 
-  <!-- Modal Profil Pelamar -->
-  <div class="modal fade" id="profilModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content rounded-4" style="background-color: #CCF4FE;">
-        <div class="modal-header border-0">
-          <h5 class="modal-title fw-bold">Profil Pelamar</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body row px-4 pb-4">
-          <div class="col-md-6">
-            <p><strong>Nama</strong><br> <span id="profil-nama">-</span></p>
-            <p><strong>Email</strong><br> <span id="profil-email">-</span></p>
-            <p><strong>No. HP</strong><br> <span id="profil-hp">-</span></p>
-            <p><strong>Alamat</strong><br> <span id="profil-alamat">-</span></p>
-            <p><strong>Pendidikan</strong><br> <span id="profil-pendidikan">-</span></p>
-          </div>
-          <div class="col-md-6">
-            <p><strong>Posisi</strong><br> <span id="profil-posisi">-</span></p>
-            <p><strong>CV</strong><br> 📄 <a id="profil-cv" href="#" target="_blank" class="text-decoration-none">Lihat CV</a></p>
-            <p><strong>Ijazah</strong><br> 📄 <a id="profil-ijazah" href="#" target="_blank" class="text-decoration-none">Lihat Ijazah</a></p>
-            <p><strong>Sertifikat</strong><br> 📄 <a id="profil-sertifikat" href="#" target="_blank" class="text-decoration-none">Lihat Sertifikat</a></p>
-            <p><strong>Dokumen Tambahan</strong><br> 📄 <a id="profil-tambahan" href="#" target="_blank" class="text-decoration-none">Lihat Dokumen</a></p>
-          </div>
-        </div>
-        <div class="modal-footer border-0">
-          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Modal Input/Edit Nilai -->
   <div class="modal fade" id="nilaiModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
         <div class="modal-header border-0">
           <h5 class="modal-title fw-bold" id="nilaiModalTitle">Input Nilai Tes Lapangan</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <form id="formNilai">
+        
+        <!-- Profil Section -->
+        <div class="profil-section mx-4">
+          <h6 class="fw-bold mb-3">Profil Pelamar</h6>
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Nama:</strong> <span id="modal-nama">-</span></p>
+              <p><strong>Email:</strong> <span id="modal-email">-</span></p>
+              <p><strong>No. HP:</strong> <span id="modal-hp">-</span></p>
+              <p><strong>Alamat:</strong> <span id="modal-alamat">-</span></p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Posisi:</strong> <span id="modal-posisi">-</span></p>
+              <p><strong>Pendidikan:</strong> <span id="modal-pendidikan">-</span></p>
+              <p><strong>CV:</strong> <a id="modal-cv" href="#" target="_blank" class="text-file-link">Lihat CV</a></p>
+              <p><strong>Ijazah:</strong> <a id="modal-ijazah" href="#" target="_blank" class="text-file-link">Lihat Ijazah</a></p>
+            </div>
+          </div>
+        </div>
+        
+        <form id="formNilai" enctype="multipart/form-data">
           <div class="modal-body px-4 py-3">
             <input type="hidden" id="lamaran_id" name="lamaran_id">
             
             <div class="mb-3">
               <label for="nilai_teslapangan" class="form-label">Nilai Tes Lapangan (0-100)</label>
               <input type="number" class="form-control" id="nilai_teslapangan" name="nilai_teslapangan" min="0" max="100" step="0.01" required>
+              <div class="form-text">Nilai di bawah 70 akan otomatis tidak lolos</div>
             </div>
             
             <div class="mb-3">
               <label for="ket_lapangan" class="form-label">Keterangan (Opsional)</label>
               <textarea class="form-control" id="ket_lapangan" name="ket_lapangan" rows="3" placeholder="Catatan penilaian tes lapangan"></textarea>
+            </div>
+            
+            <div class="mb-3">
+              <label for="berkas_nilai" class="form-label">Upload Berkas Penilaian (Opsional)</label>
+              <input type="file" class="form-control" id="berkas_nilai" name="berkas_nilai" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+              <div class="form-text">Format: PDF, DOC, DOCX, JPG, JPEG, PNG. Max: 10MB</div>
+            </div>
+            
+            <!-- Field Tanggal Tes Pengalaman - Hanya muncul jika nilai >= 70 -->
+            <div class="mb-3 form-highlight" id="tgl_tespengalaman_container" style="display: none;">
+              <label for="tgl_tespengalaman" class="form-label">
+                <i class="fas fa-calendar-alt me-2"></i>Tanggal Tes Pengalaman (Opsional)
+              </label>
+              <input type="date" class="form-control" id="tgl_tespengalaman" name="tgl_tespengalaman">
+              <div class="form-text">
+                <i class="fas fa-info-circle me-1"></i>
+                Jadwal tes pengalaman akan dikirim via email kepada pelamar yang lulus (nilai >= 70)
+              </div>
             </div>
           </div>
           <div class="modal-footer border-0">
@@ -262,61 +317,146 @@
 
   <script>
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    let currentPelamarData = {};
 
-    // Show profil modal
-    function showProfilModal(data) {
-      document.getElementById("profil-nama").textContent = data.nama || '-';
-      document.getElementById("profil-email").textContent = data.email || '-';
-      document.getElementById("profil-hp").textContent = data.hp || '-';
-      document.getElementById("profil-alamat").textContent = data.alamat || '-';
-      document.getElementById("profil-pendidikan").textContent = data.pendidikan || '-';
-      document.getElementById("profil-posisi").textContent = data.posisi || '-';
+    function showProfilInForm(pelamarId) {
+      fetch(`/admin/hrga/tes-lapangan/${pelamarId}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        }
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        if (data.success) {
+          currentPelamarData = data.data;
+          populateProfilData(data.data);
+        } else {
+          showAlert('danger', 'Gagal memuat data profil: ' + (data.message || 'Unknown error'));
+        }
+      })
+      .catch(error => {
+        showAlert('danger', 'Terjadi kesalahan saat memuat data profil: ' + error.message);
+      });
+    }
+
+    function populateProfilData(data) {
+      document.getElementById('modal-nama').textContent = data.nama || 'Tidak ada data';
+      document.getElementById('modal-email').textContent = data.email || 'Tidak ada data';
+      document.getElementById('modal-hp').textContent = data.hp || 'Tidak ada data';
+      document.getElementById('modal-alamat').textContent = data.alamat || 'Tidak ada data';
+      document.getElementById('modal-posisi').textContent = data.posisi || 'Tidak ada data';
+      document.getElementById('modal-pendidikan').textContent = data.pendidikan || 'Tidak ada data';
       
       const baseUrl = '/storage/berkas/';
-      setFileLink('profil-cv', data.cv, baseUrl);
-      setFileLink('profil-ijazah', data.ijazah, baseUrl);
-      setFileLink('profil-sertifikat', data.sertifikat, baseUrl);
-      setFileLink('profil-tambahan', data.dokumen_tambahan, baseUrl);
+      setFileLink('modal-cv', data.cv, baseUrl);
+      setFileLink('modal-ijazah', data.ijazah, baseUrl);
+      
+      document.getElementById('lamaran_id').value = data.lamaran_id || '';
+      
+      if (data.nilai_teslapangan && data.nilai_teslapangan > 0) {
+        document.getElementById('nilai_teslapangan').value = data.nilai_teslapangan;
+        // Trigger event untuk menampilkan field tgl_tespengalaman jika nilai >= 70
+        if (data.nilai_teslapangan >= 70) {
+          document.getElementById('tgl_tespengalaman_container').style.display = 'block';
+        }
+      }
+      if (data.ket_lapangan) {
+        document.getElementById('ket_lapangan').value = data.ket_lapangan;
+      }
     }
 
     function setFileLink(elementId, filename, baseUrl) {
       const element = document.getElementById(elementId);
-      if (filename) {
-        element.textContent = filename;
+      if (filename && filename !== '-' && filename !== 'Tidak ada data') {
+        element.textContent = 'Lihat File';
         element.href = baseUrl + filename;
+        element.target = '_blank';
         element.style.display = 'inline';
+        element.style.color = '#0077B6';
+        element.onclick = null;
       } else {
-        element.textContent = 'Tidak ada';
+        element.textContent = 'Tidak ada file';
         element.href = '#';
-        element.style.display = 'none';
+        element.style.display = 'inline';
+        element.style.color = '#6c757d';
+        element.onclick = function(e) { e.preventDefault(); };
       }
     }
 
     function tambahNilai(lamaranId) {
       document.getElementById('nilaiModalTitle').textContent = 'Input Nilai Tes Lapangan';
+      document.getElementById('btnSimpan').textContent = 'Simpan';
+      
+      // Clear form
       document.getElementById('lamaran_id').value = lamaranId;
       document.getElementById('nilai_teslapangan').value = '';
       document.getElementById('ket_lapangan').value = '';
-      document.getElementById('btnSimpan').textContent = 'Simpan';
+      document.getElementById('berkas_nilai').value = '';
+      document.getElementById('tgl_tespengalaman').value = '';
+      document.getElementById('tgl_tespengalaman_container').style.display = 'none';
       
-      const nilaiModal = new bootstrap.Modal(document.getElementById('nilaiModal'));
-      nilaiModal.show();
+      // Load profil data dan show modal
+      fetch(`/admin/hrga/tes-lapangan/${lamaranId}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          populateProfilData(data.data);
+          const nilaiModal = new bootstrap.Modal(document.getElementById('nilaiModal'));
+          nilaiModal.show();
+        } else {
+          showAlert('danger', 'Gagal memuat data: ' + data.message);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showAlert('danger', 'Terjadi kesalahan saat memuat data.');
+      });
     }
 
-    function editNilai(lamaranId, nilai, keterangan) {
+    function editNilai(lamaranId) {
       document.getElementById('nilaiModalTitle').textContent = 'Edit Nilai Tes Lapangan';
-      document.getElementById('lamaran_id').value = lamaranId;
-      document.getElementById('nilai_teslapangan').value = nilai;
-      document.getElementById('ket_lapangan').value = keterangan || '';
       document.getElementById('btnSimpan').textContent = 'Update';
       
-      const nilaiModal = new bootstrap.Modal(document.getElementById('nilaiModal'));
-      nilaiModal.show();
+      // Load data dan show modal
+      fetch(`/admin/hrga/tes-lapangan/${lamaranId}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': csrfToken
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          populateProfilData(data.data);
+          const nilaiModal = new bootstrap.Modal(document.getElementById('nilaiModal'));
+          nilaiModal.show();
+        } else {
+          showAlert('danger', 'Gagal memuat data: ' + data.message);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showAlert('danger', 'Terjadi kesalahan saat memuat data.');
+      });
     }
 
     function hapusNilai(lamaranId) {
       if (confirm('Apakah Anda yakin ingin menghapus nilai tes lapangan ini?')) {
-        fetch(`{{ route('admin.hrga.tes.lapangan.destroy', ':id') }}`.replace(':id', lamaranId), {
+        fetch(`/admin/hrga/tes-lapangan/${lamaranId}`, {
           method: 'DELETE',
           headers: {
             'X-CSRF-TOKEN': csrfToken,
@@ -339,15 +479,42 @@
       }
     }
 
+    // Form submission handler
     document.getElementById('formNilai').addEventListener('submit', function(e) {
       e.preventDefault();
       
       const formData = new FormData(this);
       const submitBtn = document.getElementById('btnSimpan');
+      const nilai = parseFloat(formData.get('nilai_teslapangan'));
+      const tglTesPengalaman = formData.get('tgl_tespengalaman');
+      
+      // Debug log untuk memastikan data dikirim
+      console.log('Form data being sent:');
+      console.log('Nilai:', nilai);
+      console.log('Tanggal tes pengalaman:', tglTesPengalaman);
+      
+      // Konfirmasi berdasarkan nilai
+      let confirmMessage = `Nilai yang diinput: ${nilai}\n\n`;
+      if (nilai < 70) {
+        confirmMessage += 'PERHATIAN: Nilai di bawah 70 akan otomatis TIDAK LOLOS dan pelamar akan menerima email penolakan.\n\nApakah Anda yakin ingin melanjutkan?';
+      } else {
+        confirmMessage += 'Pelamar akan LULUS ke tahap berikutnya dan menerima email pemberitahuan.';
+        if (tglTesPengalaman) {
+          confirmMessage += `\nTanggal tes pengalaman: ${tglTesPengalaman}`;
+        }
+        confirmMessage += '\n\nApakah Anda yakin ingin melanjutkan?';
+      }
+      
+      if (!confirm(confirmMessage)) {
+        return;
+      }
+      
+      // Disable button dan ubah text
       submitBtn.disabled = true;
       submitBtn.textContent = 'Menyimpan...';
       
-      fetch('{{ route("admin.hrga.tes.lapangan.store") }}', {
+      // Submit form
+      fetch('/admin/hrga/tes-lapangan', {
         method: 'POST',
         headers: {
           'X-CSRF-TOKEN': csrfToken,
@@ -358,25 +525,48 @@
       .then(response => response.json())
       .then(data => {
         if (data.success) {
-          showAlert('success', data.message);
+          let message = data.message;
+          if (data.data && data.data.status === 'lulus') {
+            message += ' Pelamar berhasil lulus ke tahap berikutnya.';
+            if (data.data.tgl_tespengalaman) {
+              message += ` Jadwal tes pengalaman: ${data.data.tgl_tespengalaman}`;
+            }
+          } else if (data.data && data.data.status === 'tidak_lulus') {
+            message += ' Pelamar tidak lulus dan telah dikirim email penolakan.';
+          }
+          
+          showAlert('success', message);
+          
+          // Close modal
           const nilaiModal = bootstrap.Modal.getInstance(document.getElementById('nilaiModal'));
-          nilaiModal.hide();
-          setTimeout(() => location.reload(), 1500);
+          if (nilaiModal) {
+            nilaiModal.hide();
+          }
+          
+          // Reload page after 2 seconds
+          setTimeout(() => location.reload(), 2000);
         } else {
           showAlert('danger', data.message || 'Terjadi kesalahan saat menyimpan nilai.');
         }
       })
       .catch(error => {
         console.error('Error:', error);
-        showAlert('danger', 'Terjadi kesalahan koneksi.');
+        showAlert('danger', 'Terjadi kesalahan koneksi: ' + error.message);
       })
       .finally(() => {
+        // Re-enable button
         submitBtn.disabled = false;
-        submitBtn.textContent = document.getElementById('nilaiModalTitle').textContent.includes('Edit') ? 'Update' : 'Simpan';
+        const isEdit = document.getElementById('nilaiModalTitle').textContent.includes('Edit');
+        submitBtn.textContent = isEdit ? 'Update' : 'Simpan';
       });
     });
 
     function showAlert(type, message) {
+      // Remove existing alerts
+      const existingAlerts = document.querySelectorAll('.alert');
+      existingAlerts.forEach(alert => alert.remove());
+      
+      // Create new alert
       const alertDiv = document.createElement('div');
       alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
       alertDiv.innerHTML = `
@@ -384,13 +574,37 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
       `;
       
+      // Insert alert
       const main = document.querySelector('main');
-      main.insertBefore(alertDiv, main.firstElementChild.nextSibling);
+      const h3 = main.querySelector('h3');
+      main.insertBefore(alertDiv, h3.nextSibling);
       
+      // Auto remove after 5 seconds
       setTimeout(() => {
-        alertDiv.remove();
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
       }, 5000);
     }
+
+    // Event listener untuk menampilkan field tanggal tes pengalaman
+    document.getElementById('nilai_teslapangan').addEventListener('input', function() {
+      const nilai = parseFloat(this.value) || 0;
+      const tglContainer = document.getElementById('tgl_tespengalaman_container');
+      
+      if (nilai >= 70) {
+        tglContainer.style.display = 'block';
+      } else {
+        tglContainer.style.display = 'none';
+        document.getElementById('tgl_tespengalaman').value = '';
+      }
+    });
+
+    // Event listener untuk clear field saat modal ditutup
+    document.getElementById('nilaiModal').addEventListener('hidden.bs.modal', function () {
+      document.getElementById('tgl_tespengalaman_container').style.display = 'none';
+      document.getElementById('tgl_tespengalaman').value = '';
+    });
   </script>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

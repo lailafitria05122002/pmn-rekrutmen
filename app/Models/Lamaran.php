@@ -28,14 +28,17 @@ class Lamaran extends Model
         'nilai_teslapangan',
         'tgl_teslapangan',
         'ket_lapangan',
+        'berkas_nilai',
         'nilai_tespengalaman',
+        'tgl_tespengalaman',
         'ket_pengalaman'
     ];
 
     protected $casts = [
         'nilai_teslapangan' => 'decimal:2',
         'nilai_tespengalaman' => 'decimal:2',
-        'tgl_teslapangan' => 'date', 
+        'tgl_teslapangan' => 'date',
+        'tgl_tespengalaman' => 'date', 
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

@@ -102,16 +102,27 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
         Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');
     });
 
+    // PERBAIKAN: Tambahkan routes yang hilang dan pastikan konsistensi naming
     Route::get('/tes-lapangan', [C_TestLapanganController::class, 'index'])->name('tes.lapangan');
     Route::post('/tes-lapangan', [C_TestLapanganController::class, 'store'])->name('tes.lapangan.store');
+    Route::get('/tes-lapangan/{id}', [C_TestLapanganController::class, 'show'])->name('tes.lapangan.show'); // ROUTE YANG DIPERLUKAN
     Route::delete('/tes-lapangan/{id}', [C_TestLapanganController::class, 'destroy'])->name('tes.lapangan.destroy');
+    Route::get('/tes-lapangan/{id}/download', [C_TestLapanganController::class, 'downloadBerkas'])->name('tes.lapangan.download'); // PERBAIKAN NAMA ROUTE
+    
     Route::get('/tes-pengalaman', [C_TestPengalamanController::class, 'index'])->name('tes.pengalaman');
     Route::post('/tes-pengalaman', [C_TestPengalamanController::class, 'store'])->name('tes.pengalaman.store');
+    Route::get('/tes-pengalaman/{id}', [C_TestPengalamanController::class, 'show'])->name('tes.pengalaman.show');
     Route::delete('/tes-pengalaman/{id}', [C_TestPengalamanController::class, 'destroy'])->name('tes.pengalaman.destroy');  
+    
     Route::get('/nilai-akhir', [C_NilaiAkhirController::class, 'index'])->name('nilai.akhir');
+    Route::get('/nilai-akhir/{id}', [C_NilaiAkhirController::class, 'show'])->name('nilai.akhir.show');
+    
     Route::get('/approval', [C_ApprovalController::class, 'index'])->name('approval');
     Route::post('/approval', [C_ApprovalController::class, 'store'])->name('approval.store');
+    Route::get('/approval/{id}', [C_ApprovalController::class, 'show'])->name('approval.show');
     Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');  
+    
+    // API Statistics Routes
     Route::prefix('api/stats')->name('api.stats.')->group(function () {
         Route::get('/rekrutmen', [C_RekrutmentController::class, 'getStatistics'])->name('rekrutmen');
         Route::get('/tes-lapangan', [C_TestLapanganController::class, 'getStatistics'])->name('tes.lapangan');
