@@ -9,13 +9,11 @@ class Lamaran extends Model
 {
     use HasFactory;
 
-    // Status constants
     const STATUS_MENUNGGU = 'menunggu';
     const STATUS_DITERIMA = 'diterima';
     const STATUS_DITOLAK = 'ditolak';
     const STATUS_PROSES = 'proses';
 
-    // Status Verifikasi constants
     const VERIFIKASI_BELUM = 'belum';
     const VERIFIKASI_DITERIMA = 'diterima';
     const VERIFIKASI_DITOLAK = 'ditolak';
@@ -26,15 +24,20 @@ class Lamaran extends Model
         'status',
         'alasan_penolakan',
         'status_verifikasi', 
-        'catatan_admin',      
+        'catatan_admin',
+        'nilai_teslapangan',
+        'ket_lapangan',
+        'nilai_tespengalaman',
+        'ket_pengalaman'
     ];
 
     protected $casts = [
+        'nilai_teslapangan' => 'decimal:2',
+        'nilai_tespengalaman' => 'decimal:2',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
 
-    // Boot method untuk set default values
     protected static function boot()
     {
         parent::boot();
@@ -49,19 +52,16 @@ class Lamaran extends Model
         });
     }
 
-    // Relasi: Lamaran dimiliki oleh satu User (pelamar)
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Relasi: Lamaran terkait dengan satu Lowongan
     public function lowongan()
     {
         return $this->belongsTo(Lowongan::class);
     }
 
-    // Helper methods untuk status
     public function isMenunggu()
     {
         return $this->status === self::STATUS_MENUNGGU;
@@ -82,7 +82,6 @@ class Lamaran extends Model
         return $this->status === self::STATUS_PROSES;
     }
 
-    // Helper methods untuk status verifikasi
     public function isDiterimaVerifikasi()
     {
         return $this->status_verifikasi === self::VERIFIKASI_DITERIMA;
@@ -98,7 +97,31 @@ class Lamaran extends Model
         return $this->status_verifikasi === self::VERIFIKASI_BELUM;
     }
 
-    // Scope untuk filter berdasarkan status
+    public function sudahTestLapangan()
+    {
+        return !is_null($this->nilai_teslapangan);
+    }
+
+    public function sudahTestPengalaman()
+    {
+        return !is_null($this->nilai_tespengalaman);
+    }
+
+    public function siapUntukTestLapangan()
+    {
+        return $this->isDiterimaVerifikasi() && !$this->sudahTestLapangan();
+    }
+
+    public function siapUntukTestPengalaman()
+    {
+        return $this->isDiterimaVerifikasi() && $this->sudahTestLapangan() && !$this->sudahTestPengalaman();
+    }
+
+    public function siapUntukApproval()
+    {
+        return $this->isDiterimaVerifikasi() && $this->sudahTestLapangan() && $this->sudahTestPengalaman() && $this->isMenunggu();
+    }
+
     public function scopeMenunggu($query)
     {
         return $query->where('status', self::STATUS_MENUNGGU);
@@ -119,7 +142,7 @@ class Lamaran extends Model
         return $query->where('status', self::STATUS_PROSES);
     }
 
-    // Scope untuk filter berdasarkan status verifikasi
+    
     public function scopeVerifikasiDiterima($query)
     {
         return $query->where('status_verifikasi', self::VERIFIKASI_DITERIMA);
@@ -135,7 +158,23 @@ class Lamaran extends Model
         return $query->where('status_verifikasi', self::VERIFIKASI_BELUM);
     }
 
-    // Accessor untuk display status
+    
+    public function scopeSiapTestLapangan($query)
+    {
+        return $query->verifikasiDiterima()->whereNull('nilai_teslapangan');
+    }
+
+    public function scopeSiapTestPengalaman($query)
+    {
+        return $query->verifikasiDiterima()->whereNotNull('nilai_teslapangan')->whereNull('nilai_tespengalaman');
+    }
+
+    public function scopeSiapApproval($query)
+    {
+        return $query->verifikasiDiterima()->whereNotNull('nilai_teslapangan')->whereNotNull('nilai_tespengalaman')->menunggu();
+    }
+
+
     public function getStatusDisplayAttribute()
     {
         return match($this->status) {
@@ -157,7 +196,43 @@ class Lamaran extends Model
         };
     }
 
-    // Method untuk mengubah status
+    public function getTahapRekrutmenAttribute()
+    {
+        if ($this->isDitolakVerifikasi() || $this->isDitolak()) {
+            return 'Ditolak';
+        }
+
+        if ($this->isDiterima()) {
+            return 'Diterima';
+        }
+
+        if ($this->isBelumDiverifikasi()) {
+            return 'Verifikasi Berkas';
+        }
+
+        if ($this->siapUntukTestLapangan()) {
+            return 'Tes Lapangan';
+        }
+
+        if ($this->siapUntukTestPengalaman()) {
+            return 'Tes Pengalaman';
+        }
+
+        if ($this->siapUntukApproval()) {
+            return 'Approval';
+        }
+
+        return 'Selesai';
+    }
+
+    public function getNilaiGabunganAttribute()
+    {
+        if ($this->nilai_teslapangan && $this->nilai_tespengalaman) {
+            return round(($this->nilai_teslapangan + $this->nilai_tespengalaman) / 2, 2);
+        }
+        return 0;
+    }
+
     public function updateStatus($newStatus, $reason = null)
     {
         $this->status = $newStatus;
@@ -174,5 +249,58 @@ class Lamaran extends Model
             $this->catatan_admin = $note;
         }
         $this->save();
+    }
+
+    public function getProgressRekrutmen()
+    {
+        if ($this->isDitolakVerifikasi() || $this->isDitolak()) {
+            return 0;
+        }
+
+        if ($this->isDiterima()) {
+            return 100;
+        }
+
+        $progress = 0;
+        
+        if ($this->isDiterimaVerifikasi()) {
+            $progress += 25; 
+        }
+        
+        if ($this->sudahTestLapangan()) {
+            $progress += 25; 
+        }
+        
+        if ($this->sudahTestPengalaman()) {
+            $progress += 25; 
+        }
+
+        return $progress;
+    }
+
+    public function getRekomendasiAttribute()
+    {
+        $nilaiGabungan = $this->nilai_gabungan;
+        
+        if ($nilaiGabungan >= 85) {
+            return 'sangat_direkomendasikan';
+        } elseif ($nilaiGabungan >= 75) {
+            return 'direkomendasikan';
+        } elseif ($nilaiGabungan >= 65) {
+            return 'cukup_direkomendasikan';
+        } else {
+            return 'tidak_direkomendasikan';
+        }
+    }
+
+    public function getRekomendasiDisplayAttribute()
+    {
+        return match($this->rekomendasi) {
+            'sangat_direkomendasikan' => 'Sangat Direkomendasikan',
+            'direkomendasikan' => 'Direkomendasikan',
+            'cukup_direkomendasikan' => 'Cukup Direkomendasikan',
+            'tidak_direkomendasikan' => 'Tidak Direkomendasikan',
+            default => 'Belum Dinilai'
+        };
     }
 }

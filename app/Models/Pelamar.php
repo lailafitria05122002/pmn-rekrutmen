@@ -9,8 +9,6 @@ class Pelamar extends Model
 {
     use HasFactory;
 
-    // Jika tabel yang digunakan tidak bernama "pelamars", tambahkan nama tabelnya:
-    // protected $table = 'nama_tabel';
 
     protected $fillable = [
         'nama',
