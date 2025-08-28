@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use App\Models\User;
+use Carbon\Carbon;
 
 class VerifikasiBerkasMail extends Mailable
 {
@@ -15,19 +16,22 @@ class VerifikasiBerkasMail extends Mailable
     public $user;
     public $status;
     public $catatan;
+    public $tglTesLapangan;
 
     /**
      * Create a new message instance.
      *
-     * @param User $user
-     * @param string $status
-     * @param string|null $catatan
+     * @param User 
+     * @param string 
+     * @param string|null 
+     * @param string|null 
      */
-    public function __construct(User $user, $status, $catatan = null)
+    public function __construct(User $user, $status, $catatan = null, $tglTesLapangan = null)
     {
         $this->user = $user;
         $this->status = $status;
         $this->catatan = $catatan;
+        $this->tglTesLapangan = $tglTesLapangan;
     }
 
     /**
@@ -48,6 +52,7 @@ class VerifikasiBerkasMail extends Mailable
                         'user' => $this->user,
                         'status' => $this->status,
                         'catatan' => $this->catatan,
+                        'tglTesLapangan' => $this->tglTesLapangan,
                         'companyName' => 'PT. Putra Maga Nanditama'
                     ]);
     }

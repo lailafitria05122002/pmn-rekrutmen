@@ -26,6 +26,7 @@ class Lamaran extends Model
         'status_verifikasi', 
         'catatan_admin',
         'nilai_teslapangan',
+        'tgl_teslapangan',
         'ket_lapangan',
         'nilai_tespengalaman',
         'ket_pengalaman'
@@ -34,6 +35,7 @@ class Lamaran extends Model
     protected $casts = [
         'nilai_teslapangan' => 'decimal:2',
         'nilai_tespengalaman' => 'decimal:2',
+        'tgl_teslapangan' => 'date', 
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

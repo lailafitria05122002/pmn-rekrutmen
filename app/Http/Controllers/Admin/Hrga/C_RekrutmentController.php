@@ -8,15 +8,12 @@ use App\Http\Requests\VerifikasiBerkasStoreRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\VerifikasiBerkasMail;
+use Carbon\Carbon;
 
 class C_RekrutmentController extends Controller
 {
-    /**
-     * Display verifikasi berkas page
-     */
     public function index()
     {
-        // Ambil lamaran dengan relasi user, profil, dan lowongan
         $lamarans = Lamaran::with(['user.profil', 'lowongan'])
             ->whereHas('user', function($query) {
                 $query->where('role', 'pelamar');
@@ -24,10 +21,9 @@ class C_RekrutmentController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Transform data untuk view
         $pelamars = $lamarans->map(function ($lamaran) {
             return (object)[
-                'id' => $lamaran->id, // ID lamaran, bukan user
+                'id' => $lamaran->id, 
                 'user_id' => $lamaran->user_id,
                 'nama' => $lamaran->user->name,
                 'email' => $lamaran->user->email,
@@ -42,15 +38,13 @@ class C_RekrutmentController extends Controller
                 'status_verifikasi' => $lamaran->status_verifikasi ?? 'belum',
                 'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
+                'tgl_teslapangan' => $lamaran->tgl_teslapangan ?? null,
             ];
         });
 
         return view('admin.hrga.rekrutment.V_rekrutmenhrga', compact('pelamars'));
     }
 
-    /**
-     * Update status verifikasi berkas
-     */
     public function updateStatusVerifikasi(VerifikasiBerkasStoreRequest $request, $id)
     {
         try {
@@ -58,26 +52,50 @@ class C_RekrutmentController extends Controller
             
             $status = $request->validated()['status'];
             $catatan = $request->input('catatan', '');
+            $tglTesLapangan = null;
 
-            // Update status verifikasi
+            if ($status === 'diterima') {
+                $tglTesLapangan = $request->input('tgl_teslapangan');
+                
+                if (!$tglTesLapangan) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tanggal tes lapangan wajib diisi untuk berkas yang diterima.'
+                    ], 422);
+                }
+
+                $tanggalTes = Carbon::parse($tglTesLapangan);
+                if ($tanggalTes->isPast()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tanggal tes lapangan tidak boleh tanggal yang sudah terlewat.'
+                    ], 422);
+                }
+   
+                $lamaran->tgl_teslapangan = $tglTesLapangan;
+            }
+
             $lamaran->updateStatusVerifikasi($status, $catatan);
 
-            // Kirim email notifikasi ke pelamar
             try {
                 Mail::to($lamaran->user->email)->send(
-                    new VerifikasiBerkasMail($lamaran->user, $status, $catatan)
+                    new VerifikasiBerkasMail($lamaran->user, $status, $catatan, $tglTesLapangan)
                 );
             } catch (\Exception $e) {
-                // Log error tapi jangan gagalkan proses
                 \Log::error('Failed to send verification email: ' . $e->getMessage());
             }
 
+            $message = $status === 'diterima' 
+                ? 'Status verifikasi berhasil diupdate. Tanggal tes lapangan telah dijadwalkan dan email notifikasi telah dikirim.'
+                : 'Status verifikasi berhasil diupdate dan email notifikasi telah dikirim.';
+
             return response()->json([
                 'success' => true,
-                'message' => 'Status verifikasi berhasil diupdate dan email telah dikirim.',
+                'message' => $message,
                 'data' => [
                     'status' => $status,
-                    'status_display' => $lamaran->status_verifikasi_display
+                    'status_display' => $lamaran->status_verifikasi_display,
+                    'tgl_teslapangan' => $tglTesLapangan ? Carbon::parse($tglTesLapangan)->format('d/m/Y') : null
                 ]
             ]);
 
@@ -89,9 +107,6 @@ class C_RekrutmentController extends Controller
         }
     }
 
-    /**
-     * Get detail berkas pelamar
-     */
     public function getDetailBerkas($id)
     {
         try {
@@ -112,7 +127,8 @@ class C_RekrutmentController extends Controller
                 'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
                 'status_verifikasi' => $lamaran->status_verifikasi,
-                'catatan_admin' => $lamaran->catatan_admin
+                'catatan_admin' => $lamaran->catatan_admin,
+                'tgl_teslapangan' => $lamaran->tgl_teslapangan
             ];
 
             return response()->json([
@@ -128,9 +144,6 @@ class C_RekrutmentController extends Controller
         }
     }
 
-    /**
-     * Get statistics for dashboard
-     */
     public function getStatistics()
     {
         $totalLamaran = Lamaran::count();

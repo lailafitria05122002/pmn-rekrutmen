@@ -100,6 +100,33 @@
             margin-bottom: 8px;
         }
         
+        .jadwal-tes {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 4px;
+        }
+        
+        .jadwal-tes h4 {
+            color: #1e40af;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .tanggal-tes {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e40af;
+            background-color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-align: center;
+            margin: 8px 0;
+            border: 2px solid #3b82f6;
+        }
+        
         .next-steps {
             background-color: #eff6ff;
             border-left: 4px solid #3b82f6;
@@ -243,6 +270,18 @@
                 </p>
             </div>
 
+            @if($status === 'diterima' && $tglTesLapangan)
+                <div class="jadwal-tes">
+                    <h4>📅 Jadwal Tes Lapangan:</h4>
+                    <div class="tanggal-tes">
+                        {{ \Carbon\Carbon::parse($tglTesLapangan)->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
+                    </div>
+                    <p style="font-size: 12px; color: #64748b; margin-top: 8px;">
+                        <strong>Penting:</strong> Harap hadir tepat waktu dan bawa dokumen asli Anda.
+                    </p>
+                </div>
+            @endif
+
             @if($catatan)
                 <div class="catatan-admin">
                     <h4>Catatan dari Tim Rekrutmen:</h4>
@@ -254,10 +293,14 @@
                 <div class="next-steps">
                     <h4>Langkah Selanjutnya:</h4>
                     <ul>
-                        <li>Anda akan dihubungi oleh tim kami untuk tahap selanjutnya</li>
+                        @if($tglTesLapangan)
+                            <li>Persiapkan diri untuk tes lapangan pada tanggal yang telah ditentukan</li>
+                            <li>Bawa dokumen asli (KTP, ijazah, sertifikat) saat tes</li>
+                            <li>Datang 15 menit sebelum waktu yang dijadwalkan</li>
+                        @endif
+                        <li>Anda akan dihubungi oleh tim kami untuk informasi lebih lanjut</li>
                         <li>Silakan pantau email dan nomor telepon Anda secara berkala</li>
-                        <li>Persiapkan diri untuk tes lapangan dan tes pengalaman</li>
-                        <li>Pastikan dokumen asli Anda tersedia saat diperlukan</li>
+                        <li>Pastikan kondisi fisik dan mental dalam keadaan prima</li>
                     </ul>
                 </div>
             @else
@@ -267,7 +310,7 @@
                         <li>Periksa kembali kelengkapan berkas yang dibutuhkan</li>
                         <li>Pastikan format dan kualitas dokumen sesuai ketentuan</li>
                         <li>Anda dapat mendaftar kembali setelah melengkapi berkas</li>
-                        <li>Panteng lowongan terbaru di website kami</li>
+                        <li>Pantau lowongan terbaru di website kami</li>
                     </ul>
                 </div>
             @endif
@@ -281,7 +324,7 @@
             <div class="message">
                 Terima kasih atas partisipasi Anda dalam proses rekrutmen di {{ $companyName }}. 
                 @if($status === 'diterima')
-                    Kami menantikan pertemuan dengan Anda di tahap selanjutnya.
+                    Kami menantikan pertemuan dengan Anda di tes lapangan.
                 @else
                     Semoga sukses untuk kesempatan selanjutnya!
                 @endif

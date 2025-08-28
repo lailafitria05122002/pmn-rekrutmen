@@ -86,6 +86,14 @@
       border-top: 1px solid #ddd;
       font-size: 14px;
     }
+    .form-label {
+      font-weight: 600;
+      color: #374151;
+    }
+    .form-control:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -157,6 +165,9 @@
                 <td>
                   @if($p->status_verifikasi == 'diterima')
                     <span class="badge bg-success">Diterima</span>
+                    @if($p->tgl_teslapangan)
+                      <br><small class="text-muted">Tes: {{ \Carbon\Carbon::parse($p->tgl_teslapangan)->format('d/m/Y') }}</small>
+                    @endif
                   @elseif($p->status_verifikasi == 'ditolak')
                     <span class="badge bg-danger">Ditolak</span>
                   @else
@@ -230,10 +241,14 @@
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
         <div class="modal-body text-center px-4 py-5">
           <h5 class="fw-bold mb-3 text-success">Terima Kelengkapan Berkas?</h5>
-          <p class="mb-4">Pelamar akan menerima notifikasi dan dapat melanjutkan ke tahap berikutnya.</p>
+          <p class="mb-4">Notifikasi akan dikirimkan ke Pelamar</p>
+          
           <div class="mb-3">
-            <textarea class="form-control" id="catatan-terima" placeholder="Catatan (opsional)" rows="2"></textarea>
+            <label for="tgl-teslapangan" class="form-label">Tanggal Tes Lapangan <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" id="tgl-teslapangan" required>
+            <small class="text-muted">Minimal H+1 dari hari ini</small>
           </div>
+          
           <div class="d-flex justify-content-center gap-3">
             <button id="btn-konfirmasi-terima" class="btn btn-success px-4 rounded-pill">Ya, Terima</button>
             <button class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Batal</button>
@@ -251,7 +266,8 @@
           <h5 class="fw-bold mb-3 text-danger">Tolak Kelengkapan Berkas?</h5>
           <p class="mb-4">Pelamar akan menerima notifikasi penolakan.</p>
           <div class="mb-3">
-            <textarea class="form-control" id="catatan-tolak" placeholder="Alasan penolakan (wajib)" rows="3" required></textarea>
+            <label for="catatan-tolak" class="form-label">Alasan Penolakan <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="catatan-tolak" placeholder="Jelaskan alasan penolakan..." rows="3" required></textarea>
           </div>
           <div class="d-flex justify-content-center gap-3">
             <button id="btn-konfirmasi-tolak" class="btn btn-danger px-4 rounded-pill">Ya, Tolak</button>
@@ -270,6 +286,15 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let selectedPelamarId = null;
     let selectedVerifikasiCell = null;
+
+    // Set minimum date untuk input tanggal (besok)
+    document.addEventListener('DOMContentLoaded', function() {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const minDate = tomorrow.toISOString().split('T')[0];
+      document.getElementById('tgl-teslapangan').setAttribute('min', minDate);
+    });
 
     // Show modal berkas
     function showModal(data) {
@@ -329,6 +354,9 @@
       btn.addEventListener('click', function () {
         selectedVerifikasiCell = this.closest('.verifikasi-cell');
         selectedPelamarId = this.closest('tr').dataset.pelamarId;
+        
+        // Reset form
+        document.getElementById('tgl-teslapangan').value = '';
       });
     });
 
@@ -336,11 +364,14 @@
       btn.addEventListener('click', function () {
         selectedVerifikasiCell = this.closest('.verifikasi-cell');
         selectedPelamarId = this.closest('tr').dataset.pelamarId;
+        
+        // Reset form
+        document.getElementById('catatan-tolak').value = '';
       });
     });
 
     // Function untuk kirim verifikasi
-    function kirimStatusVerifikasi(status, catatan = '') {
+    function kirimStatusVerifikasi(status, catatan = '', tglTesLapangan = '') {
       if (!selectedPelamarId || !selectedVerifikasiCell) return;
 
       // Disable buttons sementara
@@ -349,6 +380,15 @@
       terima.disabled = true;
       tolak.disabled = true;
 
+      const requestData = { 
+        status: status,
+        catatan: catatan 
+      };
+
+      if (status === 'diterima' && tglTesLapangan) {
+        requestData.tgl_teslapangan = tglTesLapangan;
+      }
+
       fetch(`{{ route('admin.hrga.rekrutmen.verifikasi', ':id') }}`.replace(':id', selectedPelamarId), {
         method: 'POST',
         headers: {
@@ -356,10 +396,7 @@
           'X-CSRF-TOKEN': csrfToken,
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ 
-          status: status,
-          catatan: catatan 
-        })
+        body: JSON.stringify(requestData)
       })
       .then(response => response.json())
       .then(data => {
@@ -370,9 +407,13 @@
           
           selectedVerifikasiCell.innerHTML = '<small class="text-muted">Sudah diverifikasi</small>';
           
-          // Update status badge
+          // Update status badge dengan info tanggal tes jika diterima
           const statusCell = selectedVerifikasiCell.closest('tr').children[5];
-          statusCell.innerHTML = `<span class="badge ${badgeClass}">${badgeText}</span>`;
+          let statusHtml = `<span class="badge ${badgeClass}">${badgeText}</span>`;
+          if (status === 'diterima' && data.data.tgl_teslapangan) {
+            statusHtml += `<br><small class="text-muted">Tes: ${data.data.tgl_teslapangan}</small>`;
+          }
+          statusCell.innerHTML = statusHtml;
           
           // Show success message
           showAlert('success', data.message);
@@ -400,17 +441,30 @@
         // Reset variables
         selectedPelamarId = null;
         selectedVerifikasiCell = null;
-        
-        // Clear form fields
-        document.getElementById('catatan-terima').value = '';
-        document.getElementById('catatan-tolak').value = '';
       });
     }
 
     // Event listeners untuk konfirmasi
     document.getElementById('btn-konfirmasi-terima').addEventListener('click', function () {
-      const catatan = document.getElementById('catatan-terima').value;
-      kirimStatusVerifikasi('diterima', catatan);
+      const tglTesLapangan = document.getElementById('tgl-teslapangan').value;
+      
+      if (!tglTesLapangan) {
+        showAlert('warning', 'Tanggal tes lapangan wajib diisi!');
+        return;
+      }
+      
+      // Validasi tanggal tidak boleh hari ini atau sebelumnya
+      const today = new Date();
+      const selectedDate = new Date(tglTesLapangan);
+      today.setHours(0, 0, 0, 0);
+      selectedDate.setHours(0, 0, 0, 0);
+      
+      if (selectedDate <= today) {
+        showAlert('warning', 'Tanggal tes lapangan harus minimal besok!');
+        return;
+      }
+      
+      kirimStatusVerifikasi('diterima', '', tglTesLapangan);
     });
 
     document.getElementById('btn-konfirmasi-tolak').addEventListener('click', function () {
