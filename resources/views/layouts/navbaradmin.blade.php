@@ -57,20 +57,27 @@
           </li>
         @endif
 
-        {{-- Menu Lowongan - Berbeda berdasarkan role --}}
+        {{-- Menu Lowongan --}}
         @if ($role === 'pelamar')
-          {{-- Pelamar hanya bisa lihat dan apply lowongan --}}
           <li class="nav-item">
             <a href="{{ route($routePrefix . '.lowongan.index') }}"
-               class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">
-               Lowongan
+              class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">
+              Lowongan
             </a>
           </li>
-        @elseif (in_array($role, ['admin_hrga', 'admin_she']))
-          {{-- Admin HRGA & SHE bisa manage lowongan --}}
+        @elseif ($role === 'admin_hrga')
+          {{-- Admin HRGA langsung ke daftar lowongan --}}
+          <li class="nav-item">
+            <a href="{{ route('admin.hrga.lowongan.index') }}"
+              class="nav-link text-white {{ Route::is('admin.hrga.lowongan.*') ? 'fw-bold' : '' }}">
+              Lowongan
+            </a>
+          </li>
+        @elseif ($role === 'admin_she')
+          {{-- Admin SHE masih bisa manage lowongan --}}
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}" 
-               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               Lowongan
             </a>
             <ul class="dropdown-menu">
@@ -79,29 +86,36 @@
             </ul>
           </li>
         @else
-          {{-- Admin Maintenance & Produksi hanya bisa lihat lowongan --}}
+          {{-- Admin Maintenance & Produksi hanya bisa lihat --}}
           <li class="nav-item">
             <a href="{{ route($routePrefix . '.lowongan.index') }}"
-               class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">
-               Lowongan
+              class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">
+              Lowongan
             </a>
           </li>
         @endif
 
-        {{-- Menu Rekrutmen - Berbeda berdasarkan role --}}
+        {{-- Menu Rekrutmen --}}
         @if ($role === 'pelamar')
-          {{-- Pelamar lihat status lamarannya --}}
           <li class="nav-item">
             <a href="{{ route($routePrefix . '.rekrutmen') }}"
-               class="nav-link text-white {{ Route::is($routePrefix . '.rekrutmen') ? 'fw-bold' : '' }}">
-               Rekrutmen
+              class="nav-link text-white {{ Route::is($routePrefix . '.rekrutmen') ? 'fw-bold' : '' }}">
+              Rekrutmen
+            </a>
+          </li>
+        @elseif ($role === 'admin_hrga')
+          {{-- Admin HRGA langsung ke halaman rekrutmen --}}
+          <li class="nav-item">
+            <a href="{{ route('admin.hrga.rekrutmen') }}"
+              class="nav-link text-white {{ Route::is('admin.hrga.rekrutmen') ? 'fw-bold' : '' }}">
+              Rekrutmen
             </a>
           </li>
         @else
-          {{-- Admin punya menu rekrutmen lebih kompleks --}}
+          {{-- Admin lain masih pakai dropdown --}}
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle text-white {{ Route::is($routePrefix . '.rekrutmen*') || Route::is($routePrefix . '.nilai*') || Route::is($routePrefix . '.approval*') ? 'fw-bold' : '' }}" 
-               href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
               Rekrutmen
             </a>
             <ul class="dropdown-menu">
