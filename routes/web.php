@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfilController;
 
-// Import semua controller yang diperlukan
 use App\Http\Controllers\Admin\Hrga\AdminHrgaController;
 use App\Http\Controllers\Admin\Hrga\LowControllerAdmHrga;
 use App\Http\Controllers\Admin\Hrga\C_RekrutmentController;
@@ -12,9 +11,6 @@ use App\Http\Controllers\Admin\Hrga\C_TestLapanganController;
 use App\Http\Controllers\Admin\Hrga\C_TestPengalamanController;
 use App\Http\Controllers\Admin\Hrga\C_NilaiAkhirController;
 use App\Http\Controllers\Admin\Hrga\C_ApprovalController;
-use App\Http\Controllers\AdminSheController;
-use App\Http\Controllers\AdminMaintenanceController;
-use App\Http\Controllers\AdminProduksiController;
 use App\Http\Controllers\Pelamar\DashboardPelamarController;
 use App\Http\Controllers\Pelamar\ProfilPLMController;
 use App\Http\Controllers\Pelamar\LowPlMController;
@@ -116,7 +112,10 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
     Route::get('/tes-pengalaman/{id}/download', [C_TestPengalamanController::class, 'downloadBerkas'])->name('tes.pengalaman.download');
     
     Route::get('/nilai-akhir', [C_NilaiAkhirController::class, 'index'])->name('nilai.akhir');
+    Route::post('/nilai-akhir', [C_NilaiAkhirController::class, 'store'])->name('nilai.akhir.store');
     Route::get('/nilai-akhir/{id}', [C_NilaiAkhirController::class, 'show'])->name('nilai.akhir.show');
+    Route::delete('/nilai-akhir/{id}', [C_NilaiAkhirController::class, 'destroy'])->name('nilai.akhir.destroy');
+    Route::get('/nilai-akhir/{id}/download', [C_NilaiAkhirController::class, 'downloadBerkas'])->name('nilai.akhir.download');  
     
     Route::get('/approval', [C_ApprovalController::class, 'index'])->name('approval');
     Route::post('/approval', [C_ApprovalController::class, 'store'])->name('approval.store');

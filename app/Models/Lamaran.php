@@ -31,14 +31,19 @@ class Lamaran extends Model
         'berkas_nilai',
         'nilai_tespengalaman',
         'tgl_tespengalaman',
-        'ket_pengalaman'
+        'ket_pengalaman',
+        'nilai_akhir',
+        'tgl_interview',
+        'ket_interview'
     ];
 
     protected $casts = [
         'nilai_teslapangan' => 'decimal:2',
         'nilai_tespengalaman' => 'decimal:2',
+        'nilai_akhir' => 'decimal:2',
         'tgl_teslapangan' => 'date',
-        'tgl_tespengalaman' => 'date', 
+        'tgl_tespengalaman' => 'date',
+        'tgl_interview' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -112,6 +117,11 @@ class Lamaran extends Model
         return !is_null($this->nilai_tespengalaman);
     }
 
+    public function sudahInterview()
+    {
+        return !is_null($this->nilai_akhir);
+    }
+
     public function siapUntukTestLapangan()
     {
         return $this->isDiterimaVerifikasi() && !$this->sudahTestLapangan();
@@ -122,9 +132,14 @@ class Lamaran extends Model
         return $this->isDiterimaVerifikasi() && $this->sudahTestLapangan() && !$this->sudahTestPengalaman();
     }
 
+    public function siapUntukInterview()
+    {
+        return $this->isDiterimaVerifikasi() && $this->sudahTestLapangan() && $this->sudahTestPengalaman() && !$this->sudahInterview();
+    }
+
     public function siapUntukApproval()
     {
-        return $this->isDiterimaVerifikasi() && $this->sudahTestLapangan() && $this->sudahTestPengalaman() && $this->isMenunggu();
+        return $this->isDiterimaVerifikasi() && $this->sudahTestLapangan() && $this->sudahTestPengalaman() && $this->sudahInterview() && $this->isMenunggu();
     }
 
     public function scopeMenunggu($query)
@@ -147,7 +162,6 @@ class Lamaran extends Model
         return $query->where('status', self::STATUS_PROSES);
     }
 
-    
     public function scopeVerifikasiDiterima($query)
     {
         return $query->where('status_verifikasi', self::VERIFIKASI_DITERIMA);
@@ -163,7 +177,6 @@ class Lamaran extends Model
         return $query->where('status_verifikasi', self::VERIFIKASI_BELUM);
     }
 
-    
     public function scopeSiapTestLapangan($query)
     {
         return $query->verifikasiDiterima()->whereNull('nilai_teslapangan');
@@ -174,11 +187,15 @@ class Lamaran extends Model
         return $query->verifikasiDiterima()->whereNotNull('nilai_teslapangan')->whereNull('nilai_tespengalaman');
     }
 
-    public function scopeSiapApproval($query)
+    public function scopeSiapInterview($query)
     {
-        return $query->verifikasiDiterima()->whereNotNull('nilai_teslapangan')->whereNotNull('nilai_tespengalaman')->menunggu();
+        return $query->verifikasiDiterima()->whereNotNull('nilai_teslapangan')->whereNotNull('nilai_tespengalaman')->whereNull('nilai_akhir');
     }
 
+    public function scopeSiapApproval($query)
+    {
+        return $query->verifikasiDiterima()->whereNotNull('nilai_teslapangan')->whereNotNull('nilai_tespengalaman')->whereNotNull('nilai_akhir')->menunggu();
+    }
 
     public function getStatusDisplayAttribute()
     {
@@ -221,6 +238,10 @@ class Lamaran extends Model
 
         if ($this->siapUntukTestPengalaman()) {
             return 'Tes Pengalaman';
+        }
+
+        if ($this->siapUntukInterview()) {
+            return 'Interview';
         }
 
         if ($this->siapUntukApproval()) {
@@ -269,15 +290,19 @@ class Lamaran extends Model
         $progress = 0;
         
         if ($this->isDiterimaVerifikasi()) {
-            $progress += 25; 
+            $progress += 20; 
         }
         
         if ($this->sudahTestLapangan()) {
-            $progress += 25; 
+            $progress += 20; 
         }
         
         if ($this->sudahTestPengalaman()) {
-            $progress += 25; 
+            $progress += 20; 
+        }
+
+        if ($this->sudahInterview()) {
+            $progress += 20;
         }
 
         return $progress;
