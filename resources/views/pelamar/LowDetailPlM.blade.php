@@ -124,6 +124,12 @@
             cursor: not-allowed;
         }
 
+        .btn-blocked {
+            background: #dc3545;
+            cursor: not-allowed;
+            color: white;
+        }
+
         .btn-back {
             background: #6c757d;
             color: white;
@@ -143,6 +149,25 @@
             border-radius: 10px;
             border: none;
             margin-bottom: 20px;
+        }
+
+        .warning-box {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .warning-box h6 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .warning-box p {
+            color: #856404;
+            margin-bottom: 0;
+            font-size: 0.9rem;
         }
     </style>
 </head>
@@ -273,6 +298,14 @@
                         </div>
                     </div>
 
+                    <!-- Warning Box if user has applied elsewhere -->
+                    @if($hasAppliedAnywhere && !$hasApplied)
+                        <div class="warning-box">
+                            <h6><i class="fas fa-exclamation-triangle me-2"></i>Informasi Penting</h6>
+                            <p>Anda sudah melamar untuk posisi <strong>"{{ $anyLamaran->lowongan->posisi }}"</strong>. Setiap pelamar hanya dapat melamar satu posisi saja.</p>
+                        </div>
+                    @endif
+
                     <!-- Apply Button -->
                     <div class="d-grid gap-2">
                         @if($hasApplied)
@@ -285,17 +318,31 @@
                                     Tanggal Lamaran: {{ $lamaran->created_at->format('d M Y') }}
                                 </small>
                             @endif
+                        @elseif($hasAppliedAnywhere)
+                            <button class="btn btn-blocked btn-lg" disabled>
+                                <i class="fas fa-ban me-2"></i>Tidak Dapat Melamar
+                            </button>
+                            <small class="text-muted text-center">
+                                Anda sudah melamar posisi lain:<br>
+                                <strong>"{{ $anyLamaran->lowongan->posisi }}"</strong><br>
+                                pada {{ $anyLamaran->created_at->format('d M Y') }}
+                            </small>
                         @elseif(!$lowongan->is_active)
                             <button class="btn btn-applied btn-lg" disabled>
                                 <i class="fas fa-times me-2"></i>Lowongan Ditutup
                             </button>
                         @else
-                            <form action="{{ route('pelamar.lowongan.apply', $lowongan->id) }}" method="POST">
+                            <form action="{{ route('pelamar.lowongan.apply', $lowongan->id) }}" method="POST" 
+                                  onsubmit="return confirm('Anda yakin ingin melamar posisi ini? Setelah melamar, Anda tidak dapat melamar posisi lain.')">
                                 @csrf
                                 <button type="submit" class="btn btn-apply btn-lg w-100">
                                     <i class="fas fa-paper-plane me-2"></i>Lamar Sekarang
                                 </button>
                             </form>
+                            <small class="text-warning text-center mt-2">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Perhatian: Setelah melamar, Anda tidak dapat melamar posisi lain.
+                            </small>
                         @endif
                     </div>
                 </div>

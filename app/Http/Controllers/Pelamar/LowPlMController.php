@@ -18,14 +18,15 @@ class LowPlMController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(9);
 
-        $userLamarans = collect();
+        $userHasApplied = false;
+        $userLamaran = null;
+        
         if (Auth::check()) {
-            $userLamarans = Lamaran::where('user_id', Auth::id())
-                ->pluck('lowongan_id')
-                ->toArray();
+            $userLamaran = Lamaran::where('user_id', Auth::id())->first();
+            $userHasApplied = $userLamaran ? true : false;
         }
 
-        return view('pelamar.LowPLM', compact('lowongans', 'userLamarans'));
+        return view('pelamar.LowPLM', compact('lowongans', 'userHasApplied', 'userLamaran'));
     }
 
     public function show($id)
@@ -33,16 +34,28 @@ class LowPlMController extends Controller
         $lowongan = Lowongan::findOrFail($id);
         
         $hasApplied = false;
+        $hasAppliedAnywhere = false;
         $lamaran = null;
+        $anyLamaran = null;
         
         if (Auth::check()) {
+  
             $lamaran = Lamaran::where('user_id', Auth::id())
                 ->where('lowongan_id', $id)
                 ->first();
             $hasApplied = $lamaran ? true : false;
+
+            $anyLamaran = Lamaran::where('user_id', Auth::id())->first();
+            $hasAppliedAnywhere = $anyLamaran ? true : false;
         }
 
-        return view('pelamar.LowDetailPlM', compact('lowongan', 'hasApplied', 'lamaran'));
+        return view('pelamar.LowDetailPlM', compact(
+            'lowongan', 
+            'hasApplied', 
+            'lamaran', 
+            'hasAppliedAnywhere',
+            'anyLamaran'
+        ));
     }
 
     public function apply(Request $request, $id)
@@ -51,7 +64,16 @@ class LowPlMController extends Controller
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu');
         }
 
-        // Validasi profil lengkap
+        $existingLamaran = Lamaran::where('user_id', Auth::id())->first();
+        if ($existingLamaran) {
+            if ($existingLamaran->lowongan_id == $id) {
+                return redirect()->back()->with('error', 'Anda sudah melamar untuk posisi ini');
+            } else {
+                $posisiSebelumnya = $existingLamaran->lowongan->posisi ?? 'Posisi tidak ditemukan';
+                return redirect()->back()->with('error', 'Anda sudah melamar untuk posisi "' . $posisiSebelumnya . '". Setiap pelamar hanya dapat melamar satu posisi saja.');
+            }
+        }
+
         $profil = Profil::where('user_id', Auth::id())->first();
         
         if (!$profil || !$this->isProfileComplete($profil)) {
@@ -65,17 +87,8 @@ class LowPlMController extends Controller
             return redirect()->back()->with('error', 'Lowongan sudah tidak aktif atau sudah melewati batas akhir');
         }
 
-        // Cek apakah sudah pernah melamar
-        $existingLamaran = Lamaran::where('user_id', Auth::id())
-            ->where('lowongan_id', $id)
-            ->first();
-
-        if ($existingLamaran) {
-            return redirect()->back()->with('error', 'Anda sudah melamar untuk posisi ini');
-        }
-
         try {
-            // Gunakan database transaction untuk keamanan
+           
             DB::beginTransaction();
 
             $lamaran = Lamaran::create([
@@ -87,12 +100,11 @@ class LowPlMController extends Controller
 
             DB::commit();
 
-            return redirect()->back()->with('success', 'Lamaran berhasil dikirim! Status lamaran Anda: ' . $lamaran->status_display);
+            return redirect()->back()->with('success', 'Lamaran berhasil dikirim! Status lamaran Anda: ' . $lamaran->status_display . '. Anda tidak dapat melamar posisi lain karena setiap pelamar hanya dapat melamar satu posisi saja.');
 
         } catch (\Exception $e) {
             DB::rollBack();
 
-            
             return redirect()->back()->with('error', 'Terjadi kesalahan saat mengirim lamaran. Silakan coba lagi.');
         }
     }

@@ -8,7 +8,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Base Layout */
         html, body {
             height: 100%;
             margin: 0;
@@ -23,19 +22,16 @@
             min-height: 100vh;
         }
         
-        /* Main content wrapper untuk flex layout */
         .main-content-wrapper {
             flex: 1;
             display: flex;
             flex-direction: column;
         }
         
-        /* Content area yang akan expand */
         .content-section {
             flex: 1;
         }
 
-        /* Hero Section */
         .hero { 
             color: black;
             text-align: center; 
@@ -54,7 +50,6 @@
             font-size: 0.9rem;
         }
 
-        /* Alert Styling */
         .alert {
             border-radius: 10px;
             border: none;
@@ -74,7 +69,24 @@
             color: #58151c;
         }
 
-        /* Lowongan Grid */
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .alert-info .alert-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-info .alert-title i {
+            margin-right: 8px;
+            font-size: 1.1rem;
+        }
+
         .lowongan-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -84,7 +96,6 @@
             margin: auto;
         }
 
-        /* Lowongan Card */
         .lowongan-card {
             background: white;
             border-radius: 12px;
@@ -94,6 +105,7 @@
             height: 100%;
             display: flex;
             flex-direction: column;
+            position: relative;
         }
 
         .lowongan-card:hover {
@@ -101,7 +113,21 @@
             box-shadow: 0 8px 25px rgba(0,0,0,0.15);
         }
 
-        /* Card Image */
+        .lowongan-card.applied {
+            border: 2px solid #28a745;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fff8 100%);
+        }
+
+        .lowongan-card.blocked {
+            opacity: 0.7;
+            border: 2px solid #ffc107;
+            background: linear-gradient(135deg, #ffffff 0%, #fffef8 100%);
+        }
+
+        .lowongan-card.blocked:hover {
+            transform: translateY(-2px);
+        }
+
         .lowongan-card img {
             width: calc(100% - 20px);
             height: 180px;
@@ -110,12 +136,19 @@
             margin: 10px;
         }
 
-        /* Card Header */
         .card-header-custom {
             background-color: #0d6efd;
             color: white;
             padding: 15px;
             margin: 0;
+        }
+
+        .card-header-custom.applied {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .card-header-custom.blocked {
+            background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
         }
 
         .card-header-custom h5 {
@@ -129,7 +162,6 @@
             font-size: 0.85rem;
         }
 
-        /* Card Body */
         .card-body-custom { 
             padding: 16px;
             flex-grow: 1;
@@ -154,16 +186,18 @@
             width: 14px;
         }
 
-        /* Status Badge */
+    
         .status-badges {
             margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
         }
 
         .badge {
             font-size: 0.75rem;
             padding: 6px 10px;
             border-radius: 6px;
-            margin-right: 8px;
         }
 
         .bg-success {
@@ -174,12 +208,47 @@
             background-color: #dc3545 !important;
         }
 
-        /* Card Footer */
+        .bg-warning {
+            background-color: #ffc107 !important;
+            color: #000 !important;
+        }
+
+        .bg-info {
+            background-color: #17a2b8 !important;
+        }
+
+       
+        .application-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+
+        .application-indicator .badge {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+       
         .card-footer-custom {
             background-color: #f8f9fa;
             border-top: 1px solid #e9ecef;
             padding: 12px 16px;
             position: relative;
+            min-height: 50px;
+        }
+
+        .card-footer-custom.applied {
+            background-color: #f8fff8;
+            border-top-color: #28a745;
+        }
+
+        .card-footer-custom.blocked {
+            background-color: #fffef8;
+            border-top-color: #ffc107;
         }
 
         .btn-detail {
@@ -207,7 +276,27 @@
             margin-right: 6px;
         }
 
-        /* Empty State */
+      
+        .status-text {
+            font-size: 0.8rem;
+            color: #6c757d;
+            position: absolute;
+            bottom: 12px;
+            left: 16px;
+            max-width: calc(100% - 100px);
+        }
+
+        .status-text.applied {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .status-text.blocked {
+            color: #856404;
+            font-weight: 600;
+        }
+
+      
         .empty-state {
             text-align: center;
             grid-column: 1 / -1;
@@ -239,7 +328,7 @@
             font-weight: 600;
         }
 
-        /* Pagination */
+  
         .pagination-wrapper {
             display: flex;
             justify-content: center;
@@ -264,7 +353,7 @@
             border-color: #0d6efd;
         }
 
-        /* Responsive */
+   
         @media (max-width: 768px) {
             .lowongan-grid {
                 grid-template-columns: 1fr;
@@ -279,6 +368,11 @@
             .alert {
                 margin: 0 10px 15px;
             }
+
+            .application-indicator {
+                top: 5px;
+                right: 5px;
+            }
         }
     </style>
 </head>
@@ -288,7 +382,6 @@
 
 <div class="main-content-wrapper">
     <div class="content-section">
-        <!-- Hero Section -->
         <section class="hero">
             <h2>
                 <i class="fas fa-briefcase me-2"></i>Lowongan Tersedia
@@ -296,32 +389,52 @@
             <small>PT Putra Mega Nanditama - Mining Talent, Digging Deep</small>
         </section>
 
-        <!-- Success Alert -->
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                {{ session('success') }}
+                <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         @endif
 
-        <!-- Error Alert -->
         @if(session('error'))
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                {{ session('error') }}
+                <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         @endif
 
-        <!-- Lowongan Grid -->
         <section class="lowongan-grid">
             @if($lowongans->count() > 0)
                 @foreach($lowongans as $lowongan)
-                    <div class="lowongan-card">
+                    @php
+                        $isAppliedHere = isset($userLamaran) && $userLamaran && $userLamaran->lowongan_id == $lowongan->id;
+                        $isBlockedHere = isset($userHasApplied) && $userHasApplied && !$isAppliedHere;
+                        $cardClass = $isAppliedHere ? 'applied' : ($isBlockedHere ? 'blocked' : '');
+                        $headerClass = $isAppliedHere ? 'applied' : ($isBlockedHere ? 'blocked' : '');
+                        $footerClass = $isAppliedHere ? 'applied' : ($isBlockedHere ? 'blocked' : '');
+                    @endphp
+                    
+                    <div class="lowongan-card {{ $cardClass }}">
+      
+                        @if($isAppliedHere)
+                            <div class="application-indicator">
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check me-1"></i>Sudah Melamar
+                                </span>
+                            </div>
+                        @elseif($isBlockedHere)
+                            <div class="application-indicator">
+                                <span class="badge bg-warning">
+                                    <i class="fas fa-ban me-1"></i>Tidak Dapat Melamar
+                                </span>
+                            </div>
+                        @endif
+
                         @if($lowongan->foto)
                             <img src="{{ $lowongan->foto_url }}" alt="{{ $lowongan->posisi }}">
                         @endif
                         
-                        <div class="card-header-custom">
+                        <div class="card-header-custom {{ $headerClass }}">
                             <h5>{{ $lowongan->posisi }}</h5>
                             <small>{{ $lowongan->departement }}</small>
                         </div>
@@ -348,17 +461,23 @@
                                         <i class="fas fa-times-circle me-1"></i>Tidak Aktif
                                     </span>
                                 @endif
-                                
-                                @if(in_array($lowongan->id, $userLamarans))
-                                    <span class="badge bg-success">
-                                        <i class="fas fa-check me-1"></i>Sudah Melamar
-                                    </span>
-                                @endif
                             </div>
                         </div>
 
-                        <div class="card-footer-custom">
-                            {{-- ✅ PERBAIKAN: Gunakan route dengan prefix pelamar --}}
+                        <div class="card-footer-custom {{ $footerClass }}">
+                         
+                            @if($isAppliedHere)
+                                <div class="status-text applied">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    Lamaran Dikirim
+                                </div>
+                            @elseif($isBlockedHere)
+                                <div class="status-text blocked">
+                                    <i class="fas fa-lock me-1"></i>
+                                    Sudah melamar tempat lain
+                                </div>
+                            @endif
+
                             <a href="{{ route('pelamar.lowongan.show', $lowongan->id) }}" class="btn-detail">
                                 <i class="fas fa-eye me-1"></i>Detail
                             </a>
@@ -374,7 +493,6 @@
             @endif
         </section>
 
-        <!-- Pagination -->
         @if($lowongans->count() > 0)
             <div class="pagination-wrapper">
                 {{ $lowongans->links() }}
