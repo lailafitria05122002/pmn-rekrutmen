@@ -96,6 +96,7 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
         Route::get('/approval', [C_ApprovalController::class, 'index'])->name('approval');
         Route::post('/approval', [C_ApprovalController::class, 'store'])->name('approval.store');
         Route::get('/approval/{id}', [C_ApprovalController::class, 'show'])->name('approval.show');
+        Route::post('/approval/{id}/update', [C_ApprovalController::class, 'updateApproval'])->name('approval.update'); 
         Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');
     });
 
@@ -120,7 +121,8 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
     Route::get('/approval', [C_ApprovalController::class, 'index'])->name('approval');
     Route::post('/approval', [C_ApprovalController::class, 'store'])->name('approval.store');
     Route::get('/approval/{id}', [C_ApprovalController::class, 'show'])->name('approval.show');
-    Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');  
+    Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch'); 
+    Route::post('/approval/{id}/update', [C_ApprovalController::class, 'updateApproval'])->name('approval.update'); 
     
     Route::prefix('api/stats')->name('api.stats.')->group(function () {
         Route::get('/rekrutmen', [C_RekrutmentController::class, 'getStatistics'])->name('rekrutmen');

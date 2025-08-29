@@ -34,7 +34,9 @@ class Lamaran extends Model
         'ket_pengalaman',
         'nilai_akhir',
         'tgl_interview',
-        'ket_interview'
+        'ket_interview',
+        'ket_approval',
+        'tgl_checkin'
     ];
 
     protected $casts = [
