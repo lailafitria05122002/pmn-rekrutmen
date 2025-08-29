@@ -278,7 +278,7 @@
     </main>
   </div>
 
-
+  <!-- Modal Konfirmasi Terima -->
   <div class="modal fade" id="modalKonfirmasiTerima" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
@@ -301,7 +301,7 @@
     </div>
   </div>
 
-
+  <!-- Modal Konfirmasi Tolak -->
   <div class="modal fade" id="modalKonfirmasiTolak" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content rounded-4" style="background-color: #dff8ff;">
@@ -329,13 +329,14 @@
     let selectedApprovalCell = null;
 
     document.addEventListener('DOMContentLoaded', function() {
-
+      // Set minimum date to tomorrow
       const today = new Date();
       const tomorrow = new Date(today);
       tomorrow.setDate(tomorrow.getDate() + 1);
       const minDate = tomorrow.toISOString().split('T')[0];
       document.getElementById('tgl-checkin').setAttribute('min', minDate);
 
+      // Setup filter tabs
       setupFilterTabs();
     });
 
@@ -358,7 +359,7 @@
         if (status === 'semua' || rowStatus === status) {
           row.style.display = 'table-row';
           visibleCount++;
-         
+          // Update row number
           row.children[0].textContent = visibleCount;
         } else {
           row.style.display = 'none';
@@ -368,6 +369,7 @@
       document.getElementById('visible-count').textContent = visibleCount;
     }
 
+    // Event listeners for buttons
     document.querySelectorAll('.btn-terima').forEach(btn => {
       btn.addEventListener('click', function () {
         selectedApprovalCell = this.closest('.approval-cell');
@@ -417,10 +419,11 @@
           const badgeClass = keputusan === 'diterima' ? 'bg-success' : 'bg-danger';
           const badgeText = keputusan === 'diterima' ? 'Diterima' : 'Ditolak';
           
-      
+          // Update row class and status
           row.className = `row-${keputusan}`;
           row.dataset.status = keputusan;
       
+          // Update approval cell
           if (keputusan === 'diterima') {
             selectedApprovalCell.innerHTML = `
               <span class="text-success fw-bold">✓ Approved</span>
@@ -433,7 +436,7 @@
             `;
           }
 
-
+          // Update status cell
           const statusCell = selectedApprovalCell.closest('tr').children[5];
           let statusHtml = `<span class="badge ${badgeClass}">${badgeText}</span>`;
           if (keputusan === 'diterima' && data.data.tgl_checkin) {
@@ -443,11 +446,12 @@
           }
           statusCell.innerHTML = statusHtml;
 
-     
+          // Update tab counters
           updateTabCounters();
 
           showAlert('success', data.message);
           
+          // Close modal
           const modals = document.querySelectorAll('.modal.show');
           modals.forEach(modal => {
             const modalInstance = bootstrap.Modal.getInstance(modal);
@@ -482,6 +486,7 @@
       document.getElementById('count-ditolak').textContent = ditolakCount;
     }
 
+    // Confirm acceptance
     document.getElementById('btn-konfirmasi-terima').addEventListener('click', function () {
       const tglCheckin = document.getElementById('tgl-checkin').value;
       
@@ -503,6 +508,7 @@
       kirimApproval('diterima', '', tglCheckin);
     });
 
+    // Confirm rejection
     document.getElementById('btn-konfirmasi-tolak').addEventListener('click', function () {
       const alasan = document.getElementById('alasan-tolak').value;
       
@@ -529,3 +535,8 @@
         alertDiv.remove();
       }, 5000);
     }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
