@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Lamaran;
 
-class RekrutmentController  extends Controller
+class RekrutmentController extends Controller
 {
     public function index()
     {
@@ -21,3 +21,4 @@ class RekrutmentController  extends Controller
         return view('pelamar.rekrutment', compact('lamarans'));
     }
 }
+?>

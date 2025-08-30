@@ -1,3 +1,4 @@
+
 @php
   use Illuminate\Support\Facades\Auth;
 
@@ -30,15 +31,12 @@
     .main-container {
       max-width: 1000px;
       margin: 40px auto;
-      background: white;
       border-radius: 12px;
-      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
       overflow: hidden;
     }
 
     .header-section {
-      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-      color: white;
+      color: black;
       padding: 40px;
       text-align: center;
     }
@@ -63,6 +61,17 @@
       color: #7f8c8d;
       font-size: 14px;
       margin-bottom: 30px;
+    }
+
+    .job-department {
+      background: #e8f4fd;
+      color: #2980b9;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+      margin-bottom: 10px;
     }
 
     .status-badge {
@@ -239,6 +248,14 @@
       background: #34495e;
       border-color: #34495e;
     }
+
+    .position-info {
+      background: #f8f9fa;
+      border-left: 4px solid #0077B6;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      border-radius: 0 8px 8px 0;
+    }
   </style>
 </head>
 <body>
@@ -330,19 +347,26 @@
     @if($lamarans->count() > 0)
       @foreach($lamarans as $lamaran)
         <div class="lamaran-card">
-          <div class="job-title">{{ $lamaran->lowongan->judul }}</div>
+        
+          <div class="job-title">{{ $lamaran->lowongan->posisi }}</div>
           <div class="job-meta">
-            Dilamar pada {{ $lamaran->created_at->format('d M Y') }} • {{ $lamaran->created_at->diffForHumans() }}
+            Departement: <strong>{{ $lamaran->lowongan->departement }}</strong> • 
+            Dilamar pada {{ $lamaran->created_at->format('d M Y') }} • 
+            {{ $lamaran->created_at->diffForHumans() }}
+            @if($lamaran->lowongan->batas_akhir)
+              • Batas Akhir: {{ \Carbon\Carbon::parse($lamaran->lowongan->batas_akhir)->format('d M Y') }}
+            @endif
           </div>
 
           <div class="status-badge status-{{ $lamaran->status }}">
+            <i class="fas fa-circle me-1" style="font-size: 8px;"></i>
             {{ $lamaran->status_display }}
           </div>
 
           @if($lamaran->alasan_penolakan)
             <div class="verification-box danger">
-              <strong>Alasan Penolakan:</strong><br>
-              {{ $lamaran->alasan_penolakan }}
+              <h6 class="mb-2"><i class="fas fa-exclamation-circle me-2"></i>Alasan Penolakan:</h6>
+              <p class="mb-0">{{ $lamaran->alasan_penolakan }}</p>
             </div>
           @endif
 
@@ -353,9 +377,16 @@
                 'ditolak' => 'danger',
                 default => 'warning'
               };
+              $verificationIcon = match($lamaran->status_verifikasi) {
+                'diterima' => 'fas fa-check-circle',
+                'ditolak' => 'fas fa-times-circle',
+                default => 'fas fa-clock'
+              };
             @endphp
             <div class="verification-box {{ $verificationClass }}">
-              <h6 class="mb-2">Status Verifikasi Berkas:</h6>
+              <h6 class="mb-2">
+                <i class="{{ $verificationIcon }} me-2"></i>Status Verifikasi Berkas:
+              </h6>
               @if($lamaran->status_verifikasi === 'diterima')
                 <p class="mb-1"><strong>Berkas Diterima</strong></p>
                 <small class="text-muted">Berkas Anda telah lolos verifikasi dan dapat melanjutkan ke tahap berikutnya.</small>
@@ -495,7 +526,12 @@
             @endif
 
             <div class="text-center mt-3">
-              <small class="text-muted">Tahap saat ini: <strong>{{ $lamaran->tahap_rekrutmen }}</strong></small>
+              <small class="text-muted">
+                Tahap saat ini: <strong>{{ $lamaran->tahap_rekrutmen }}</strong>
+                @if($lamaran->nilai_gabungan > 0)
+                  • Rekomendasi: <strong>{{ $lamaran->rekomendasi_display }}</strong>
+                @endif
+              </small>
             </div>
           </div>
         </div>
@@ -506,7 +542,7 @@
         <h4>Belum Ada Lamaran</h4>
         <p>Anda belum mengajukan lamaran pekerjaan.</p>
         <a href="{{ route('pelamar.lowongan.index') }}" class="btn btn-primary">
-          Cari Lowongan
+          <i class="fas fa-search me-2"></i>Cari Lowongan
         </a>
       </div>
     @endif
