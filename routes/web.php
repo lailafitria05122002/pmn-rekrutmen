@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Hrga\C_TestLapanganController;
 use App\Http\Controllers\Admin\Hrga\C_TestPengalamanController;
 use App\Http\Controllers\Admin\Hrga\C_NilaiAkhirController;
 use App\Http\Controllers\Admin\Hrga\C_ApprovalController;
+use App\Http\Controllers\Admin\Hrga\C_profileController;
 use App\Http\Controllers\Pelamar\DashboardPelamarController;
 use App\Http\Controllers\Pelamar\ProfilPLMController;
 use App\Http\Controllers\Pelamar\LowPlMController;
@@ -99,6 +100,11 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
         Route::post('/approval/{id}/update', [C_ApprovalController::class, 'updateApproval'])->name('approval.update'); 
         Route::post('/approval/batch', [C_ApprovalController::class, 'batchApproval'])->name('approval.batch');
     });
+
+    Route::get('/profil', [C_profileController::class, 'show'])->name('profil');
+    Route::post('/profil', [C_profileController::class, 'store'])->name('profil.store');
+    Route::put('/profil', [C_profileController::class, 'update'])->name('profil.update');
+    Route::get('/api/profil', [C_profileController::class, 'getProfileData'])->name('api.profil');
 
     Route::get('/tes-lapangan', [C_TestLapanganController::class, 'index'])->name('tes.lapangan');
     Route::post('/tes-lapangan', [C_TestLapanganController::class, 'store'])->name('tes.lapangan.store');

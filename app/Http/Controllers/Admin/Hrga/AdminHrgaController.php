@@ -10,18 +10,14 @@ use Illuminate\Http\Request;
 
 class AdminHrgaController extends Controller
 {
-    /**
-     * Display the HRGA dashboard.
-     */
+
     public function index()
     {
-        // Statistik Lowongan
         $lowonganAktif = Lowongan::active()->count();
         $lowonganNonAktif = Lowongan::where('status', 'non-aktif')
                                   ->orWhere('batas_akhir', '<', now()->toDateString())
                                   ->count();
 
-        // Statistik Pelamar
         $pelamarAktif = Lamaran::whereHas('lowongan', function($query) {
             $query->active();
         })->whereIn('status', [
@@ -37,7 +33,6 @@ class AdminHrgaController extends Controller
             Lamaran::STATUS_DITOLAK
         ])->count();
 
-        // Statistik per Tahapan Rekrutmen
         $verifikasiBerkas = Lamaran::belumDiverifikasi()->count();
         
         $tesLapangan = Lamaran::siapTestLapangan()->count();
