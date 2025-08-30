@@ -7,7 +7,7 @@ class NilaiAkhirStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->role === 'admin_hrga';
+        return auth()->check() && in_array(auth()->user()->role, ['admin_hrga', 'admin_she']);
     }
 
     public function rules(): array

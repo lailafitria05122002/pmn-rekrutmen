@@ -8,7 +8,7 @@ class ApprovalStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->role === 'admin_hrga';
+        return auth()->check() && in_array(auth()->user()->role, ['admin_hrga', 'admin_she']);
     }
 
     public function rules(): array
@@ -17,6 +17,7 @@ class ApprovalStoreRequest extends FormRequest
             'keputusan' => 'required|in:diterima,ditolak',
             'alasan' => 'required_if:keputusan,ditolak|nullable|string|max:1000',
             'tgl_checkin' => 'required_if:keputusan,diterima|nullable|date|after:today'
+            
         ];
     }
 

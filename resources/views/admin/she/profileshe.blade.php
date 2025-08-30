@@ -93,7 +93,7 @@
     </div>
 
     <!-- Form Profil -->
-    <form id="form-profil" method="POST" action="{{ route('admin.she.profil.update') }}" enctype="multipart/form-data">
+    <form id="form-profil" method="POST" action="{{ url('/admin/she/profil') }}" enctype="multipart/form-data" class="form-box">
       @csrf
       <div class="row">
         <div class="col-md-6">

@@ -12,6 +12,16 @@ use App\Http\Controllers\Admin\Hrga\C_TestPengalamanController;
 use App\Http\Controllers\Admin\Hrga\C_NilaiAkhirController;
 use App\Http\Controllers\Admin\Hrga\C_ApprovalController;
 use App\Http\Controllers\Admin\Hrga\C_profileController;
+
+use App\Http\Controllers\Admin\She\AdminSheController;
+use App\Http\Controllers\Admin\She\LowControllerAdmShe;
+use App\Http\Controllers\Admin\She\C_sheRekrutmentController;
+use App\Http\Controllers\Admin\She\C_sheTestLapanganController;
+use App\Http\Controllers\Admin\She\C_sheTestPengalamanController;
+use App\Http\Controllers\Admin\She\C_sheNilaiAkhirController;
+use App\Http\Controllers\Admin\She\C_sheApprovalController;
+use App\Http\Controllers\Admin\She\C_sheprofileController;
+
 use App\Http\Controllers\Pelamar\DashboardPelamarController;
 use App\Http\Controllers\Pelamar\ProfilPLMController;
 use App\Http\Controllers\Pelamar\LowPlMController;
@@ -68,7 +78,7 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
 
 Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admin.hrga.')->group(function () {
     Route::get('/dashboard', [AdminHrgaController::class, 'index'])->name('dashboard');
-    Route::get('/tentang', fn () => view('admin.hrga.tentang'))->name('tentang');
+     Route::get('/tentang', fn () => view('pelamar.tentang'))->name('tentang');
 
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
     Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
@@ -143,21 +153,72 @@ Route::middleware(['auth', 'role:admin_hrga'])->prefix('admin/hrga')->name('admi
 // ADMIN SHE ROUTES - Prefix: /admin/she
 // ============================================================================
 Route::middleware(['auth', 'role:admin_she'])->prefix('admin/she')->name('admin.she.')->group(function () {
-    Route::get('/dashboard', [AdminSheController::class, 'dashboard'])->name('dashboard');
-    Route::get('/tentang', fn () => view('admin.she.tentang'))->name('tentang');
-    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
-    Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
-    Route::get('/lowongan', [AdminSheController::class, 'lowonganIndex'])->name('lowongan.index');
-    Route::get('/lowongan/create', [AdminSheController::class, 'lowonganCreate'])->name('lowongan.create');
-    Route::post('/lowongan', [AdminSheController::class, 'lowonganStore'])->name('lowongan.store');
-    Route::get('/lowongan/{id}', [AdminSheController::class, 'lowonganShow'])->name('lowongan.show');
-    Route::get('/lowongan/{id}/edit', [AdminSheController::class, 'lowonganEdit'])->name('lowongan.edit');
-    Route::put('/lowongan/{id}', [AdminSheController::class, 'lowonganUpdate'])->name('lowongan.update');
-    Route::get('/rekrutmen', [AdminSheController::class, 'verifikasiBerkas'])->name('rekrutmen');
-    Route::get('/nilai-tes-lapangan', [AdminSheController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
-    Route::get('/nilai-tes-pengalaman', [AdminSheController::class, 'nilaiTesPengalaman'])->name('nilai.tes.pengalaman');
-    Route::get('/nilai-akhir', [AdminSheController::class, 'nilaiAkhir'])->name('nilai.akhir');
-    Route::get('/approval', [AdminSheController::class, 'approval'])->name('approval');
+    Route::get('/dashboard', [AdminSheController::class, 'index'])->name('dashboard');
+    Route::get('/tentang', fn () => view('pelamar.tentang'))->name('tentang');
+    Route::resource('lowongan', LowControllerAdmShe::class);
+    Route::patch('lowongan/{lowongan}/toggle-status', [LowControllerAdmShe::class, 'toggleStatus'])->name('lowongan.toggle-status');
+    
+    // ============================================================================
+    // REKRUTMEN ROUTES 
+    // ============================================================================
+    
+    Route::get('/rekrutmen', [C_sheRekrutmentController::class, 'index'])->name('rekrutmen');
+    Route::prefix('rekrutmen')->name('rekrutmen.')->group(function () {
+        Route::post('/verifikasi/{id}', [C_sheRekrutmentController::class, 'updateStatusVerifikasi'])->name('verifikasi');
+        Route::get('/detail/{id}', [C_sheRekrutmentController::class, 'getDetailBerkas'])->name('detail');
+        Route::get('/tes-lapangan', [C_sheTestLapanganController::class, 'index'])->name('tes.lapangan');
+        Route::post('/tes-lapangan', [C_sheTestLapanganController::class, 'store'])->name('tes.lapangan.store');
+        Route::get('/tes-lapangan/{id}', [C_sheTestLapanganController::class, 'show'])->name('tes.lapangan.show');
+        Route::delete('/tes-lapangan/{id}', [C_sheTestLapanganController::class, 'destroy'])->name('tes.lapangan.destroy');
+        Route::get('/tes-pengalaman', [C_sheTestPengalamanController::class, 'index'])->name('tes.pengalaman');
+        Route::post('/tes-pengalaman', [C_sheTestPengalamanController::class, 'store'])->name('tes.pengalaman.store');
+        Route::get('/tes-pengalaman/{id}', [C_sheTestPengalamanController::class, 'show'])->name('tes.pengalaman.show');
+        Route::delete('/tes-pengalaman/{id}', [C_sheTestPengalamanController::class, 'destroy'])->name('tes.pengalaman.destroy');      
+        Route::get('/nilai-akhir', [C_sheNilaiAkhirController::class, 'index'])->name('nilai.akhir');
+        Route::get('/nilai-akhir/{id}', [C_sheNilaiAkhirController::class, 'show'])->name('nilai.akhir.show');    
+        Route::get('/approval', [C_sheApprovalController::class, 'index'])->name('approval');
+        Route::post('/approval', [C_sheApprovalController::class, 'store'])->name('approval.store');
+        Route::get('/approval/{id}', [C_sheApprovalController::class, 'show'])->name('approval.show');
+        Route::post('/approval/{id}/update', [C_sheApprovalController::class, 'updateApproval'])->name('approval.update'); 
+        Route::post('/approval/batch', [C_sheApprovalController::class, 'batchApproval'])->name('approval.batch');
+    });
+
+    Route::get('/profil', [C_sheprofileController::class, 'show'])->name('profil');
+    Route::post('/profil', [C_sheprofileController::class, 'store'])->name('profil.store');
+    Route::put('/profil', [C_sheprofileController::class, 'update'])->name('profil.update');
+    Route::get('/api/profil', [C_sheprofileController::class, 'getProfileData'])->name('api.profil');
+
+    Route::get('/tes-lapangan', [C_sheTestLapanganController::class, 'index'])->name('tes.lapangan');
+    Route::post('/tes-lapangan', [C_sheTestLapanganController::class, 'store'])->name('tes.lapangan.store');
+    Route::get('/tes-lapangan/{id}', [C_sheTestLapanganController::class, 'show'])->name('tes.lapangan.show'); 
+    Route::delete('/tes-lapangan/{id}', [C_sheTestLapanganController::class, 'destroy'])->name('tes.lapangan.destroy');
+    Route::get('/tes-lapangan/{id}/download', [C_sheTestLapanganController::class, 'downloadBerkas'])->name('tes.lapangan.download'); 
+    
+    Route::get('/tes-pengalaman', [C_sheTestPengalamanController::class, 'index'])->name('tes.pengalaman');
+    Route::post('/tes-pengalaman', [C_sheTestPengalamanController::class, 'store'])->name('tes.pengalaman.store');
+    Route::get('/tes-pengalaman/{id}', [C_sheTestPengalamanController::class, 'show'])->name('tes.pengalaman.show');
+    Route::delete('/tes-pengalaman/{id}', [C_sheTestPengalamanController::class, 'destroy'])->name('tes.pengalaman.destroy');
+    Route::get('/tes-pengalaman/{id}/download', [C_sheTestPengalamanController::class, 'downloadBerkas'])->name('tes.pengalaman.download');
+    
+    Route::get('/nilai-akhir', [C_sheNilaiAkhirController::class, 'index'])->name('nilai.akhir');
+    Route::post('/nilai-akhir', [C_sheNilaiAkhirController::class, 'store'])->name('nilai.akhir.store');
+    Route::get('/nilai-akhir/{id}', [C_sheNilaiAkhirController::class, 'show'])->name('nilai.akhir.show');
+    Route::delete('/nilai-akhir/{id}', [C_sheNilaiAkhirController::class, 'destroy'])->name('nilai.akhir.destroy');
+    Route::get('/nilai-akhir/{id}/download', [C_sheNilaiAkhirController::class, 'downloadBerkas'])->name('nilai.akhir.download');  
+    
+    Route::get('/approval', [C_sheApprovalController::class, 'index'])->name('approval');
+    Route::post('/approval', [C_sheApprovalController::class, 'store'])->name('approval.store');
+    Route::get('/approval/{id}', [C_sheApprovalController::class, 'show'])->name('approval.show');
+    Route::post('/approval/batch', [C_sheApprovalController::class, 'batchApproval'])->name('approval.batch'); 
+    Route::post('/approval/{id}/update', [C_sheApprovalController::class, 'updateApproval'])->name('approval.update'); 
+    
+    Route::prefix('api/stats')->name('api.stats.')->group(function () {
+        Route::get('/rekrutmen', [C_sheRekrutmentController::class, 'getStatistics'])->name('rekrutmen');
+        Route::get('/tes-lapangan', [C_sheTestLapanganController::class, 'getStatistics'])->name('tes.lapangan');
+        Route::get('/tes-pengalaman', [C_sheTestPengalamanController::class, 'getStatistics'])->name('tes.pengalaman');
+        Route::get('/nilai-akhir', [C_sheNilaiAkhirController::class, 'getStatistics'])->name('nilai.akhir');
+        Route::get('/approval', [C_sheApprovalController::class, 'getStatistics'])->name('approval');
+    });
 });
 
 // ============================================================================
