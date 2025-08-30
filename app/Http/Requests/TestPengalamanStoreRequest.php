@@ -7,7 +7,7 @@ class TestPengalamanStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && in_array(auth()->user()->role, ['admin_hrga', 'admin_she']);
+        return auth()->check() && in_array(auth()->user()->role, ['admin_hrga', 'admin_she', 'admin_produksi']);
     }
 
     public function rules(): array

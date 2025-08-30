@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Profil Admin MAINTENANCE</title>
+  <title>Profil Admin HRGA</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body { background-color: #f8f9fa; }
@@ -82,7 +82,7 @@
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb breadcrumb-custom">
-        <li class="breadcrumb-item"><a href="{{ url('/admin/maintenance/dashboard') }}" style="color: black;">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{{ url('/admin/hrga/dashboard') }}" style="color: black;">Dashboard</a></li>
         <li class="breadcrumb-item active" aria-current="page">Profil</li>
       </ol>
     </nav>
@@ -93,49 +93,49 @@
     </div>
 
     <!-- Form Profil -->
-    <form id="form-profil" method="POST" action="{{ url('/admin/maintenance/profil') }}" enctype="multipart/form-data" class="form-box">
+    <form id="form-profil" method="POST" action="{{ url('/admin/hrga/profil') }}" enctype="multipart/form-data" class="form-box">
       @csrf
       <div class="row">
         <div class="col-md-6">
           <label class="form-label required">Nama Lengkap</label>
-          <input type="text" name="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="Nama Lengkap" required>
+          <input type="text" name="name" class="form-control" value="{{ old('name', $user->name) }}" placeholder="Nama Lengkap">
           <div class="form-text-hint">Sesuai dengan KTP</div>
 
           <label class="form-label required">Email</label>
-          <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Alamat Email" required>
+          <input type="email" name="email" class="form-control" value="{{ old('email', $user->email) }}" placeholder="Alamat Email">
 
-          <label class="form-label">Tanggal Lahir</label>
-          <input type="date" name="dob" class="form-control" value="{{ old('dob', $profil->dob ?? '') }}">
+          <label class="form-label required">Tanggal Lahir</label>
+          <input type="date" name="dob" class="form-control" value="{{ old('dob', $user->dob) }}">
 
-          <label class="form-label">Pendidikan Terakhir</label>
+          <label class="form-label required">Pendidikan Terakhir</label>
           <select name="education" class="form-select">
             <option value="">-- Pilih Pendidikan --</option>
-            <option value="SMA/SMK" {{ old('education', $profil->education ?? '') == 'SMA/SMK' ? 'selected' : '' }}>SMA/SMK</option>
-            <option value="D3" {{ old('education', $profil->education ?? '') == 'D3' ? 'selected' : '' }}>D3</option>
-            <option value="S1" {{ old('education', $profil->education ?? '') == 'S1' ? 'selected' : '' }}>S1</option>
+            <option value="SMA/SMK" {{ old('education', $user->education) == 'SMA/SMK' ? 'selected' : '' }}>SMA/SMK</option>
+            <option value="D3" {{ old('education', $user->education) == 'D3' ? 'selected' : '' }}>D3</option>
+            <option value="S1" {{ old('education', $user->education) == 'S1' ? 'selected' : '' }}>S1</option>
           </select>
 
-          <label class="form-label">Ijazah</label>
+          <label class="form-label required">Ijazah</label>
           <input type="file" name="ijazah" class="form-control">
 
-          <label class="form-label">Sertifikat Pengalaman</label>
+          <label class="form-label required">Sertifikat Pengalaman</label>
           <input type="file" name="sertifikat" class="form-control">
         </div>
 
         <div class="col-md-6">
-          <label class="form-label">Alamat</label>
-          <input type="text" name="address" class="form-control" value="{{ old('address', $profil->address ?? '') }}" placeholder="Alamat">
+          <label class="form-label required">Alamat</label>
+          <input type="text" name="address" class="form-control" value="{{ old('address', $user->address) }}" placeholder="Alamat">
 
-          <label class="form-label">Handphone</label>
-          <input type="text" name="phone" class="form-control" value="{{ old('phone', $profil->phone ?? '') }}" placeholder="Nomor HP aktif">
+          <label class="form-label required">Handphone</label>
+          <input type="text" name="phone" class="form-control" value="{{ old('phone', $user->phone) }}" placeholder="Nomor yang bisa dihubungi">
 
-          <label class="form-label">Media Sosial</label>
-          <input type="text" name="social" class="form-control" value="{{ old('social', $profil->social ?? '') }}" placeholder="@Instagram / LinkedIn">
+          <label class="form-label required">Media Sosial</label>
+          <input type="text" name="social" class="form-control" value="{{ old('social', $user->social) }}" placeholder="@Instagram / LinkedIn">
 
-          <label class="form-label">CV</label>
+          <label class="form-label required">CV</label>
           <input type="file" name="cv" class="form-control">
 
-          <label class="form-label">Dokumen Tambahan</label>
+          <label class="form-label required">Dokumen Tambahan</label>
           <input type="file" name="dokumen_tambahan" class="form-control">
         </div>
       </div>
@@ -174,11 +174,11 @@
 
   function handleSimpan() {
     const form = document.getElementById('form-profil');
-    const requiredInputs = form.querySelectorAll('[name="name"], [name="email"]');
+    const requiredInputs = form.querySelectorAll('[name][type="text"], [name][type="email"], [name][type="date"], select, [name][type="file"]');
     let kosong = false;
 
     requiredInputs.forEach(input => {
-      if (!input.value.trim()) kosong = true;
+      if (!input.value || input.value.trim() === "") kosong = true;
     });
 
     if (kosong) {

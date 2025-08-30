@@ -4,7 +4,6 @@
   $user = Auth::user();
   $role = $user->role;
 
-  // Tentukan prefix dan route names berdasarkan role
   $routePrefix = match($role) {
       'admin_hrga' => 'admin.hrga',
       'admin_she' => 'admin.she', 
@@ -16,22 +15,18 @@
 
 <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #0077B6;">
   <div class="container">
-    <!-- Logo -->
     <a class="navbar-brand d-flex align-items-center" href="{{ route($routePrefix . '.dashboard') }}">
       <img src="{{ asset('logo full.png') }}" alt="Logo" style="width: 200px; height: auto;" class="me-2">
     </a>
 
-    <!-- Toggle Mobile -->
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarAdmin"
       aria-controls="navbarAdmin" aria-expanded="false" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
 
-    <!-- Menu -->
     <div class="collapse navbar-collapse" id="navbarAdmin">
       <ul class="navbar-nav ms-auto align-items-center">
 
-        {{-- Menu Dashboard --}}
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.dashboard') }}"
              class="nav-link text-white {{ Route::is($routePrefix . '.dashboard') ? 'fw-bold' : '' }}">
@@ -39,7 +34,6 @@
           </a>
         </li>
 
-        {{-- Menu Tentang --}}
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.tentang') }}"
              class="nav-link text-white {{ Route::is($routePrefix . '.tentang') ? 'fw-bold' : '' }}">
@@ -47,7 +41,6 @@
           </a>
         </li>
 
-        {{-- Menu Profil - Tampil untuk semua role --}}
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.profil') }}"
              class="nav-link text-white {{ Route::is($routePrefix . '.profil') ? 'fw-bold' : '' }}">
@@ -55,7 +48,7 @@
           </a>
         </li>
 
-        {{-- Menu Lowongan --}}
+        @if($role !== 'admin_maintenance')
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.lowongan.index') }}"
             class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">
@@ -63,15 +56,23 @@
           </a>
         </li>
 
-        {{-- Menu Rekrutmen --}}
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.rekrutmen') }}"
             class="nav-link text-white {{ Route::is($routePrefix . '.rekrutmen*') || Route::is($routePrefix . '.tes*') || Route::is($routePrefix . '.nilai*') || Route::is($routePrefix . '.approval*') ? 'fw-bold' : '' }}">
             Rekrutmen
           </a>
         </li>
+        @endif
 
-        {{-- Dropdown User Profile --}}
+        @if($role === 'admin_maintenance')
+        <li class="nav-item">
+          <a href="{{ route('admin.maintenance.tes.lapangan') }}"
+            class="nav-link text-white {{ Route::is('admin.maintenance.tes.lapangan*') ? 'fw-bold' : '' }}">
+            Tes Lapangan
+          </a>
+        </li>
+        @endif
+
         <li class="nav-item dropdown ms-3">
           <a class="nav-link dropdown-toggle p-0" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
             <img src="{{ asset('profile-icon.png') }}" alt="Profil" width="35" height="35"
@@ -91,7 +92,6 @@
               </small>
             </li>
             <li><hr class="dropdown-divider"></li>
-            {{-- Edit Profil untuk semua role --}}
             <li>
               <a class="dropdown-item" href="{{ route($routePrefix . '.profil') }}">
                 <i class="fas fa-user me-2"></i>Edit Profil

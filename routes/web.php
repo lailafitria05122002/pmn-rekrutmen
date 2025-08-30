@@ -22,6 +22,10 @@ use App\Http\Controllers\Admin\She\C_sheNilaiAkhirController;
 use App\Http\Controllers\Admin\She\C_sheApprovalController;
 use App\Http\Controllers\Admin\She\C_sheprofileController;
 
+use App\Http\Controllers\Admin\maintenance\AdminMainController;
+use App\Http\Controllers\Admin\maintenance\C_profileController as C_MainProfileController;
+use App\Http\Controllers\Admin\maintenance\C_MainTestLapanganController;
+
 use App\Http\Controllers\Pelamar\DashboardPelamarController;
 use App\Http\Controllers\Pelamar\ProfilPLMController;
 use App\Http\Controllers\Pelamar\LowPlMController;
@@ -226,14 +230,23 @@ Route::middleware(['auth', 'role:admin_she'])->prefix('admin/she')->name('admin.
 // ============================================================================
 
 Route::middleware(['auth', 'role:admin_maintenance'])->prefix('admin/maintenance')->name('admin.maintenance.')->group(function () {
-    Route::get('/dashboard', [AdminMaintenanceController::class, 'dashboard'])->name('dashboard');
-    Route::get('/tentang', fn () => view('admin.maintenance.tentang'))->name('tentang');
-    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
-    Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
-    Route::get('/lowongan', [AdminMaintenanceController::class, 'lowonganIndex'])->name('lowongan.index');
-    Route::get('/lowongan/{id}', [AdminMaintenanceController::class, 'lowonganShow'])->name('lowongan.show');
-    Route::get('/rekrutmen', [AdminMaintenanceController::class, 'rekrutmen'])->name('rekrutmen');
-    Route::get('/nilai-tes-lapangan', [AdminMaintenanceController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
+    Route::get('/dashboard', [AdminMainController::class, 'index'])->name('dashboard');
+    Route::get('/tentang', fn () => view('pelamar.tentang'))->name('tentang');
+    
+    Route::get('/profil', [C_MainProfileController::class, 'show'])->name('profil');
+    Route::post('/profil', [C_MainProfileController::class, 'store'])->name('profil.store');
+    Route::put('/profil', [C_MainProfileController::class, 'update'])->name('profil.update');
+    Route::get('/api/profil', [C_MainProfileController::class, 'getProfileData'])->name('api.profil');
+    
+    Route::get('/tes-lapangan', [C_MainTestLapanganController::class, 'index'])->name('tes.lapangan');
+    Route::post('/tes-lapangan', [C_MainTestLapanganController::class, 'store'])->name('tes.lapangan.store');
+    Route::get('/tes-lapangan/{id}', [C_MainTestLapanganController::class, 'show'])->name('tes.lapangan.show');
+    Route::delete('/tes-lapangan/{id}', [C_MainTestLapanganController::class, 'destroy'])->name('tes.lapangan.destroy');
+    Route::get('/tes-lapangan/{id}/download', [C_MainTestLapanganController::class, 'downloadBerkas'])->name('tes.lapangan.download');
+    
+    Route::prefix('api/stats')->name('api.stats.')->group(function () {
+        Route::get('/tes-lapangan', [C_MainTestLapanganController::class, 'getStatistics'])->name('tes.lapangan');
+    });
 });
 
 // ============================================================================
@@ -248,7 +261,6 @@ Route::middleware(['auth', 'role:admin_produksi'])->prefix('admin/produksi')->na
     Route::get('/lowongan', [AdminProduksiController::class, 'lowonganIndex'])->name('lowongan.index');
     Route::get('/lowongan/{id}', [AdminProduksiController::class, 'lowonganShow'])->name('lowongan.show');
     Route::get('/rekrutmen', [AdminProduksiController::class, 'rekrutmen'])->name('rekrutmen');
-    Route::get('/nilai-tes-lapangan', [AdminProduksiController::class, 'nilaiTesLapangan'])->name('nilai.tes.lapangan');
     Route::get('/nilai-tes-pengalaman', [AdminProduksiController::class, 'nilaiPengalaman'])->name('nilai.tes.pengalaman');
     Route::get('/nilai-akhir', [AdminProduksiController::class, 'nilaiAkhir'])->name('nilai.akhir');
     Route::get('/approval', [AdminProduksiController::class, 'approval'])->name('approval');
