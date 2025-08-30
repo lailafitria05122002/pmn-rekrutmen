@@ -313,8 +313,8 @@
             @endif
 
             <div class="cta-button">
-                <a href="{{ url('/lamaran') }}" class="btn-cta">
-                    Lihat Detail Lamaran
+                <a href="{{ route('pelamar.rekrutmen') }}" class="btn-cta">
+                    Lihat Status Lamaran
                 </a>
             </div>
 

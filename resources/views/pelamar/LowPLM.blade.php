@@ -186,7 +186,6 @@
             width: 14px;
         }
 
-    
         .status-badges {
             margin-bottom: 15px;
             display: flex;
@@ -217,7 +216,6 @@
             background-color: #17a2b8 !important;
         }
 
-       
         .application-indicator {
             position: absolute;
             top: 10px;
@@ -232,7 +230,6 @@
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-       
         .card-footer-custom {
             background-color: #f8f9fa;
             border-top: 1px solid #e9ecef;
@@ -276,7 +273,6 @@
             margin-right: 6px;
         }
 
-      
         .status-text {
             font-size: 0.8rem;
             color: #6c757d;
@@ -296,7 +292,6 @@
             font-weight: 600;
         }
 
-      
         .empty-state {
             text-align: center;
             grid-column: 1 / -1;
@@ -328,7 +323,6 @@
             font-weight: 600;
         }
 
-  
         .pagination-wrapper {
             display: flex;
             justify-content: center;
@@ -353,7 +347,6 @@
             border-color: #0d6efd;
         }
 
-   
         @media (max-width: 768px) {
             .lowongan-grid {
                 grid-template-columns: 1fr;
@@ -409,17 +402,24 @@
                     @php
                         $isAppliedHere = isset($userLamaran) && $userLamaran && $userLamaran->lowongan_id == $lowongan->id;
                         $isBlockedHere = isset($userHasApplied) && $userHasApplied && !$isAppliedHere;
-                        $cardClass = $isAppliedHere ? 'applied' : ($isBlockedHere ? 'blocked' : '');
-                        $headerClass = $isAppliedHere ? 'applied' : ($isBlockedHere ? 'blocked' : '');
-                        $footerClass = $isAppliedHere ? 'applied' : ($isBlockedHere ? 'blocked' : '');
+                        $isExpired = $lowongan->batas_akhir && \Carbon\Carbon::parse($lowongan->batas_akhir)->isPast();
+                        
+                        $cardClass = $isAppliedHere ? 'applied' : ($isBlockedHere || $isExpired ? 'blocked' : '');
+                        $headerClass = $isAppliedHere ? 'applied' : ($isBlockedHere || $isExpired ? 'blocked' : '');
+                        $footerClass = $isAppliedHere ? 'applied' : ($isBlockedHere || $isExpired ? 'blocked' : '');
                     @endphp
                     
                     <div class="lowongan-card {{ $cardClass }}">
-      
                         @if($isAppliedHere)
                             <div class="application-indicator">
                                 <span class="badge bg-success">
                                     <i class="fas fa-check me-1"></i>Sudah Melamar
+                                </span>
+                            </div>
+                        @elseif($isExpired)
+                            <div class="application-indicator">
+                                <span class="badge bg-danger">
+                                    <i class="fas fa-clock me-1"></i>Batas Waktu Habis
                                 </span>
                             </div>
                         @elseif($isBlockedHere)
@@ -441,9 +441,12 @@
                         
                         <div class="card-body-custom">
                             <div class="card-meta">
-                                <small>
+                                <small class="{{ $isExpired ? 'text-danger' : '' }}">
                                     <i class="fas fa-calendar-alt me-1"></i>
                                     Batas: {{ $lowongan->batas_akhir_formatted ?? '-' }}
+                                    @if($isExpired)
+                                        (Berakhir)
+                                    @endif
                                 </small>
                                 <small>
                                     <i class="fas fa-map-marker-alt me-1"></i>
@@ -452,7 +455,11 @@
                             </div>
                             
                             <div class="status-badges">
-                                @if($lowongan->is_active)
+                                @if($isExpired)
+                                    <span class="badge bg-danger">
+                                        <i class="fas fa-times-circle me-1"></i>Batas Waktu Habis
+                                    </span>
+                                @elseif($lowongan->is_active)
                                     <span class="badge bg-success">
                                         <i class="fas fa-check-circle me-1"></i>Aktif
                                     </span>
@@ -465,11 +472,15 @@
                         </div>
 
                         <div class="card-footer-custom {{ $footerClass }}">
-                         
                             @if($isAppliedHere)
                                 <div class="status-text applied">
                                     <i class="fas fa-check-circle me-1"></i>
                                     Lamaran Dikirim
+                                </div>
+                            @elseif($isExpired)
+                                <div class="status-text blocked">
+                                    <i class="fas fa-clock me-1"></i>
+                                    Batas waktu habis
                                 </div>
                             @elseif($isBlockedHere)
                                 <div class="status-text blocked">

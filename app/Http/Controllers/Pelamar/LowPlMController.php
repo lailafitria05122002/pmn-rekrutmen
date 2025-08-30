@@ -9,6 +9,7 @@ use App\Models\Profil;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class LowPlMController extends Controller
 {
@@ -39,7 +40,6 @@ class LowPlMController extends Controller
         $anyLamaran = null;
         
         if (Auth::check()) {
-  
             $lamaran = Lamaran::where('user_id', Auth::id())
                 ->where('lowongan_id', $id)
                 ->first();
@@ -64,6 +64,16 @@ class LowPlMController extends Controller
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu');
         }
 
+        $lowongan = Lowongan::findOrFail($id);
+        
+        if ($lowongan->batas_akhir && Carbon::parse($lowongan->batas_akhir)->isPast()) {
+            return redirect()->back()->with('error', 'Maaf, batas waktu untuk melamar posisi ini sudah berakhir pada tanggal ' . $lowongan->batas_akhir_formatted);
+        }
+        
+        if (!$lowongan->is_active) {
+            return redirect()->back()->with('error', 'Lowongan sudah tidak aktif atau sudah melewati batas akhir');
+        }
+
         $existingLamaran = Lamaran::where('user_id', Auth::id())->first();
         if ($existingLamaran) {
             if ($existingLamaran->lowongan_id == $id) {
@@ -81,14 +91,7 @@ class LowPlMController extends Controller
                 ->with('error', 'Lengkapi profil Anda terlebih dahulu sebelum melamar');
         }
 
-        $lowongan = Lowongan::findOrFail($id);
-        
-        if (!$lowongan->is_active) {
-            return redirect()->back()->with('error', 'Lowongan sudah tidak aktif atau sudah melewati batas akhir');
-        }
-
         try {
-           
             DB::beginTransaction();
 
             $lamaran = Lamaran::create([

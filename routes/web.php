@@ -69,7 +69,7 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
     Route::get('/lowongan', [LowPlMController::class, 'index'])->name('lowongan.index');
     Route::get('/lowongan/{id}', [LowPlMController::class, 'show'])->name('lowongan.show');
     Route::post('/lowongan/{id}/apply', [LowPlMController::class, 'apply'])->name('lowongan.apply');
-     Route::get('/rekrutmen', [RekrutmentController::class, 'index'])->name('rekrutmen');
+    Route::get('/rekrutmen', [RekrutmentController::class, 'index'])->name('rekrutmen');
 });
 
 // ============================================================================

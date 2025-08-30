@@ -28,9 +28,14 @@ class Lowongan extends Model
         return $this->batas_akhir ? $this->batas_akhir->format('d M Y') : null;
     }
 
+    public function getIsExpiredAttribute()
+    {
+        return $this->batas_akhir && Carbon::parse($this->batas_akhir)->isPast();
+    }
+
     public function getIsActiveAttribute()
     {
-        return $this->batas_akhir >= Carbon::now()->toDateString() && $this->status === 'aktif';
+        return $this->batas_akhir >= Carbon::now()->toDateString() && $this->status === 'aktif' && !$this->is_expired;
     }
 
     public function scopeActive($query)
@@ -45,5 +50,10 @@ class Lowongan extends Model
             return asset('storage/lowongans/' . $this->foto);
         }
         return asset('images/default-job.jpg');
+    }
+
+    public function canApply()
+    {
+        return $this->is_active && !$this->is_expired;
     }
 }

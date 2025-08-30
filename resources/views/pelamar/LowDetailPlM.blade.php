@@ -175,7 +175,6 @@
 
 @include('layouts.navbaradmin')
 
-<!-- Detail Header -->
 <div class="detail-header">
     <div class="container">
         <div class="row">
@@ -201,7 +200,6 @@
 </div>
 
 <div class="container">
-    <!-- Alert Messages -->
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
@@ -218,7 +216,6 @@
 
     <div class="row">
         <div class="col-md-8">
-            <!-- Job Image -->
             @if($lowongan->foto)
             <div class="detail-card">
                 <div class="card-body">
@@ -227,7 +224,6 @@
             </div>
             @endif
 
-            <!-- Job Description -->
             <div class="detail-card">
                 <div class="card-header">
                     <h4><i class="fas fa-info-circle me-2"></i>Deskripsi Pekerjaan</h4>
@@ -239,7 +235,6 @@
                 </div>
             </div>
 
-            <!-- Requirements -->
             <div class="detail-card">
                 <div class="card-header">
                     <h4><i class="fas fa-list-check me-2"></i>Persyaratan</h4>
@@ -261,7 +256,6 @@
         </div>
 
         <div class="col-md-4">
-            <!-- Job Information -->
             <div class="detail-card">
                 <div class="card-header">
                     <h4><i class="fas fa-calendar-alt me-2"></i>Informasi Lowongan</h4>
@@ -298,7 +292,6 @@
                         </div>
                     </div>
 
-                    <!-- Warning Box if user has applied elsewhere -->
                     @if($hasAppliedAnywhere && !$hasApplied)
                         <div class="warning-box">
                             <h6><i class="fas fa-exclamation-triangle me-2"></i>Informasi Penting</h6>
@@ -306,7 +299,6 @@
                         </div>
                     @endif
 
-                    <!-- Apply Button -->
                     <div class="d-grid gap-2">
                         @if($hasApplied)
                             <button class="btn btn-applied btn-lg" disabled>
@@ -326,6 +318,14 @@
                                 Anda sudah melamar posisi lain:<br>
                                 <strong>"{{ $anyLamaran->lowongan->posisi }}"</strong><br>
                                 pada {{ $anyLamaran->created_at->format('d M Y') }}
+                            </small>
+                        @elseif($lowongan->batas_akhir && \Carbon\Carbon::parse($lowongan->batas_akhir)->isPast())
+                            <button class="btn btn-blocked btn-lg" disabled>
+                                <i class="fas fa-clock me-2"></i>Batas Waktu Habis
+                            </button>
+                            <small class="text-danger text-center">
+                                Batas waktu melamar telah berakhir pada:<br>
+                                <strong>{{ $lowongan->batas_akhir_formatted }}</strong>
                             </small>
                         @elseif(!$lowongan->is_active)
                             <button class="btn btn-applied btn-lg" disabled>
@@ -348,7 +348,6 @@
                 </div>
             </div>
 
-            <!-- Back Button -->
             <div class="text-center">
                 <a href="{{ route('pelamar.lowongan.index') }}" class="btn-back">
                     <i class="fas fa-arrow-left me-2"></i>Kembali ke Daftar Lowongan
