@@ -14,7 +14,7 @@ use App\Http\Controllers\Admin\Hrga\C_ApprovalController;
 use App\Http\Controllers\Pelamar\DashboardPelamarController;
 use App\Http\Controllers\Pelamar\ProfilPLMController;
 use App\Http\Controllers\Pelamar\LowPlMController;
-use App\Http\Controllers\Pelamar\RekrutmenPelamarController;
+use App\Http\Controllers\Pelamar\RekrutmentController;
 
 Route::get('/', fn () => redirect('/login'));
 
@@ -58,7 +58,7 @@ Route::middleware(['auth', 'role:pelamar'])->prefix('pelamar')->name('pelamar.')
     Route::get('/lowongan', [LowPlMController::class, 'index'])->name('lowongan.index');
     Route::get('/lowongan/{id}', [LowPlMController::class, 'show'])->name('lowongan.show');
     Route::post('/lowongan/{id}/apply', [LowPlMController::class, 'apply'])->name('lowongan.apply');
-    Route::get('/rekrutmen', [RekrutmenPelamarController::class, 'index'])->name('rekrutmen');
+     Route::get('/rekrutmen', [RekrutmentController::class, 'index'])->name('rekrutmen');
 });
 
 // ============================================================================

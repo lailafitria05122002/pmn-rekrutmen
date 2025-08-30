@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin\Hrga;
 use App\Http\Controllers\Controller;
 use App\Models\Lamaran;
 use App\Http\Requests\TestLapanganStoreRequest;
-use App\Mail\TestLapanganMail; // PERUBAHAN: Gunakan TestLapanganMail yang baru
+use App\Mail\TestLapanganMail; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -33,7 +33,7 @@ class C_TestLapanganController extends Controller
                 'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
                 
-                // Profil data with null checks
+
                 'hp' => $lamaran->user->profil ? $lamaran->user->profil->phone : '-',
                 'alamat' => $lamaran->user->profil ? $lamaran->user->profil->address : '-',
                 'pendidikan' => $lamaran->user->profil ? $lamaran->user->profil->education : '-',
@@ -68,9 +68,12 @@ class C_TestLapanganController extends Controller
                 'ket_lapangan' => $validated['ket_lapangan'] ?? ''
             ];
 
-            // Handle file upload
+            // Tambahkan ini untuk menyimpan tgl_tespengalaman
+            if ($request->has('tgl_tespengalaman') && !empty($request->input('tgl_tespengalaman'))) {
+                $updateData['tgl_tespengalaman'] = $request->input('tgl_tespengalaman');
+            }
+
             if ($request->hasFile('berkas_nilai')) {
-                // Delete old file if exists
                 if ($lamaran->berkas_nilai) {
                     Storage::disk('public')->delete('berkas_nilai/' . $lamaran->berkas_nilai);
                 }
@@ -81,26 +84,18 @@ class C_TestLapanganController extends Controller
                 $updateData['berkas_nilai'] = $filename;
             }
 
+            // Update lamaran dengan data yang sudah termasuk tgl_tespengalaman
             $lamaran->update($updateData);
 
-            // Persiapan data untuk email
             $tanggalTes = now()->format('d F Y');
-            $tglTesPengalaman = null;
-            
-            // Ambil tanggal tes pengalaman jika ada dan nilai >= 70
-            if ($validated['nilai_teslapangan'] >= 70 && 
-                $request->has('tgl_tespengalaman') && 
-                !empty($request->input('tgl_tespengalaman'))) {
-                $tglTesPengalaman = $request->input('tgl_tespengalaman');
-                Log::info("Tanggal tes pengalaman diterima: " . $tglTesPengalaman);
-            }
+            $tglTesPengalaman = $updateData['tgl_tespengalaman'] ?? null;
             
             if ($validated['nilai_teslapangan'] >= 70) {
                 // Pelamar LULUS
                 Log::info("Pelamar {$lamaran->user->name} LULUS tes lapangan dengan nilai {$validated['nilai_teslapangan']}");
                 
                 if ($tglTesPengalaman) {
-                    Log::info("Mengirim email dengan jadwal tes pengalaman: " . $tglTesPengalaman);
+                    Log::info("Tanggal tes pengalaman tersimpan: " . $tglTesPengalaman);
                 }
                 
                 Mail::to($lamaran->user->email)->send(new TestLapanganMail(
@@ -195,7 +190,6 @@ class C_TestLapanganController extends Controller
                 'email' => $lamaran->user->email,
                 'posisi' => $lamaran->lowongan->posisi ?? $lamaran->lowongan->judul ?? '-',
                 
-                // Handle profil data dengan proper null checks
                 'hp' => $lamaran->user->profil ? $lamaran->user->profil->phone : 'Tidak ada data',
                 'alamat' => $lamaran->user->profil ? $lamaran->user->profil->address : 'Tidak ada data',
                 'pendidikan' => $lamaran->user->profil ? $lamaran->user->profil->education : 'Tidak ada data',
@@ -208,6 +202,7 @@ class C_TestLapanganController extends Controller
                 'nilai_teslapangan' => $lamaran->nilai_teslapangan ?? 0,
                 'ket_lapangan' => $lamaran->ket_lapangan ?? '',
                 'berkas_nilai' => $lamaran->berkas_nilai,
+                'tgl_tespengalaman' => $lamaran->tgl_tespengalaman,
                 'tanggal_tes' => $lamaran->updated_at->format('d/m/Y H:i')
             ];
 
@@ -272,9 +267,7 @@ class C_TestLapanganController extends Controller
         ];
     }
 
-    /**
-     * Method untuk mengirim undangan tes lapangan
-     */
+
     public function sendUndanganTes($lamaranId, $tanggalTes)
     {
         try {
