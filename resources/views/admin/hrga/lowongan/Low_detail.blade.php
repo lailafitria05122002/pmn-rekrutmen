@@ -5,110 +5,117 @@
 @section('content')
 @include('layouts.navbaradmin')
 
+<style>
+    .btnsubmit {
+        background-color: #0d6efd;
+        color: white;
+    }
+    .btnsubmit:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+    .container {
+        margin-bottom: 40px;
+    }
+    .info-box {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 10px;
+    }
+    .info-box label {
+        color: #6c757d;
+        font-size: 0.8rem;
+        margin-bottom: 2px;
+        display: block;
+    }
+    .info-box .value {
+        color: #212529;
+        font-weight: 500;
+    }
+</style>
+
 <div class="container mt-3">
     <div class="row justify-content-center">
         <div class="col-lg-8">
             
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-eye me-2"></i>
-                        <div>
-                            <h6 class="mb-0">Detail Lowongan</h6>
-                            <small>PT Putra Mega Nanditama</small>
+                <div class="card-body p-3">
+                    
+                    @if($lowongan->foto)
+                        <div class="mb-3 text-center">
+                            <img src="{{ $lowongan->foto_url }}" alt="{{ $lowongan->posisi }}" 
+                                 class="img-thumbnail" style="max-width: 200px; max-height: 150px; object-fit: cover;">
+                        </div>
+                    @endif
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <div class="info-box">
+                                <label>Posisi Lowongan</label>
+                                <div class="value">{{ $lowongan->posisi }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-2">
+                            <div class="info-box">
+                                <label>Departement</label>
+                                <div class="value">{{ $lowongan->departement }}</div>
+                            </div>
                         </div>
                     </div>
-                    <div class="d-flex gap-2">
-                        <a href="{{ route('admin.hrga.lowongan.edit', $lowongan->id) }}" class="btn btn-warning btn-sm">
+
+                    <div class="mb-2">
+                        <div class="info-box">
+                            <label>Deskripsi Pekerjaan</label>
+                            <div class="value" style="white-space: pre-line;">{{ $lowongan->deskripsi }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <div class="info-box">
+                                <label>Batas Akhir Pendaftaran</label>
+                                <div class="value text-danger">
+                                    <i class="fas fa-calendar-alt me-1"></i>{{ $lowongan->batas_akhir_formatted }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-2">
+                            <div class="info-box">
+                                <label>Status Lowongan</label>
+                                <span class="badge {{ $lowongan->status === 'aktif' ? 'bg-success' : 'bg-secondary' }}">
+                                    {{ ucfirst($lowongan->status) }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="alert alert-info small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Info:</strong> Lowongan ini 
+                            @if($lowongan->is_active)
+                                masih aktif dan menerima lamaran.
+                            @else
+                                sudah tidak aktif atau melewati batas waktu.
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button onclick="deleteLowongan({{ $lowongan->id }})" class="btn btn-outline-danger btn-sm px-3">
+                            <i class="fas fa-trash me-1"></i>Hapus
+                        </button>
+                        <a href="{{ route('admin.hrga.lowongan.edit', $lowongan->id) }}" class="btn btn-outline-primary btn-sm px-3">
                             <i class="fas fa-edit me-1"></i>Edit
                         </a>
-                        <a href="{{ route('admin.hrga.lowongan.index') }}" class="btn btn-light btn-sm">
+                        <a href="{{ route('admin.hrga.lowongan.index') }}" class="btn btnsubmit btn-sm px-3">
                             <i class="fas fa-arrow-left me-1"></i>Kembali
                         </a>
                     </div>
-                </div>
-
-                <div class="card-body p-0">
-                    @if($lowongan->foto)
-                        <img src="{{ $lowongan->foto_url }}" alt="{{ $lowongan->posisi }}" 
-                             class="img-fluid w-100" style="max-height: 200px; object-fit: cover;">
-                    @endif
                     
-                    <div class="p-3">
-                        <div class="row">
-                            <div class="col-md-8">
-                                <div class="d-flex align-items-start justify-content-between mb-2">
-                                    <div>
-                                        <h5 class="text-primary mb-1">{{ $lowongan->posisi }}</h5>
-                                        <p class="text-muted small mb-0">
-                                            <i class="fas fa-building me-1"></i>{{ $lowongan->departement }}
-                                        </p>
-                                        <p class="text-muted small mb-0">
-                                            <i class="fas fa-map-marker-alt me-1"></i>Site Gunung Selan, Bengkulu Utara
-                                        </p>
-                                    </div>
-                                    <span class="badge {{ $lowongan->status === 'aktif' ? 'bg-success' : 'bg-secondary' }}">
-                                        {{ ucfirst($lowongan->status) }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="bg-light rounded p-2">
-                                    <small class="text-muted d-block">Batas Akhir</small>
-                                    <strong class="text-danger">
-                                        <i class="fas fa-calendar-alt me-1"></i>{{ $lowongan->batas_akhir_formatted }}
-                                    </strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="my-3">
-
-                        <div class="mb-3">
-                            <h6 class="text-primary mb-2">
-                                <i class="fas fa-file-alt me-2"></i>Deskripsi Pekerjaan
-                            </h6>
-                            <div class="bg-light rounded p-3">
-                                <p class="mb-0" style="white-space: pre-line;">{{ $lowongan->deskripsi }}</p>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="bg-primary bg-opacity-10 rounded p-2 mb-2">
-                                    <small class="text-muted d-block">Departement</small>
-                                    <strong class="text-primary">{{ $lowongan->departement }}</strong>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="bg-primary bg-opacity-10 rounded p-2 mb-2">
-                                    <small class="text-muted d-block">Status</small>
-                                    <strong class="text-primary">{{ ucfirst($lowongan->status) }}</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-warning bg-opacity-10 border border-warning rounded p-2 mt-3">
-                            <small class="text-warning">
-                                <i class="fas fa-info-circle me-1"></i>
-                                <strong>Info:</strong> Lowongan ini 
-                                @if($lowongan->is_active)
-                                    masih aktif dan menerima lamaran.
-                                @else
-                                    sudah tidak aktif atau melewati batas waktu.
-                                @endif
-                            </small>
-                        </div>
-
-                        <div class="d-flex gap-2 justify-content-end mt-3">
-                            <button onclick="deleteLowongan({{ $lowongan->id }})" class="btn btn-outline-danger btn-sm">
-                                <i class="fas fa-trash me-1"></i>Hapus
-                            </button>
-                            <a href="{{ route('admin.hrga.lowongan.edit', $lowongan->id) }}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-edit me-1"></i>Edit Lowongan
-                            </a>
-                        </div>
-                    </div>
                 </div>
             </div>
 

@@ -5,24 +5,25 @@
 @section('content')
 @include('layouts.navbaradmin')
 
+<style>
+    .btnsubmit {
+        background-color: #0d6efd;
+        color: white;
+    }
+    .btnsubmit:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+    .container {
+        margin-bottom: 40px;
+    }
+</style>
+
 <div class="container mt-3">
     <div class="row justify-content-center">
         <div class="col-lg-8">
             
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-edit me-2"></i>
-                        <div>
-                            <h6 class="mb-0">Edit Lowongan</h6>
-                            <small>PT Putra Mega Nanditama</small>
-                        </div>
-                    </div>
-                    <a href="{{ route('admin.hrga.lowongan.show', $lowongan->id) }}" class="btn btn-light btn-sm">
-                        <i class="fas fa-arrow-left me-1"></i>Kembali
-                    </a>
-                </div>
-
                 <div class="card-body p-3">
                     <form id="updateForm" action="{{ route('admin.hrga.lowongan.update', $lowongan->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
@@ -39,16 +40,9 @@
                             </div>
                             
                             <div class="col-md-6 mb-2">
-                                <label class="form-label small fw-bold">Departement</label>
-                                <select name="departement" class="form-select form-select-sm @error('departement') is-invalid @enderror" required>
-                                    <option value="">Pilih Departement</option>
-                                    @php
-                                        $departments = ['Mining Operations','Heavy Equipment','Safety & HSE','Engineering','Administration','Human Resources','Finance','IT'];
-                                    @endphp
-                                    @foreach($departments as $dept)
-                                        <option value="{{ $dept }}" {{ old('departement', $lowongan->departement) == $dept ? 'selected' : '' }}>{{ $dept }}</option>
-                                    @endforeach
-                                </select>
+                                <label class="form-label small fw-bold">Departement</label>          
+                                <input type="text" name="departement" class="form-control form-control-sm @error('departement') is-invalid @enderror" 
+                                       value="{{ old('departement', $lowongan->departement) }}" placeholder="Contoh: Mining Operations" required>
                                 @error('departement')
                                     <div class="invalid-feedback small">{{ $message }}</div>
                                 @enderror
@@ -88,10 +82,10 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Foto Lowongan</label>
+                            <label class="form-label small fw-bold">Foto Lowongan (Opsional)</label>
                             <input type="file" name="foto" class="form-control form-control-sm @error('foto') is-invalid @enderror" 
                                    accept="image/*" onchange="previewImage(this)">
-                            <small class="text-muted">Format: JPG, PNG, GIF. Maksimal 2MB. Kosongkan jika tidak ingin mengubah foto.</small>
+                            <small class="text-muted">Format: JPG, PNG, GIF. Maksimal 2MB</small>
                             @error('foto')
                                 <div class="invalid-feedback small">{{ $message }}</div>
                             @enderror
@@ -106,7 +100,6 @@
                             @endif
                             
                             <div id="imagePreview" class="mt-2 d-none">
-                                <small class="text-success d-block">Foto baru:</small>
                                 <div class="position-relative d-inline-block">
                                     <img id="previewImg" src="" class="img-thumbnail" style="max-width: 200px; max-height: 150px;">
                                     <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 rounded-circle" 
@@ -118,14 +111,14 @@
                         </div>
 
                         <div class="d-flex gap-2 justify-content-end">
-                            <a href="{{ route('admin.hrga.lowongan.show', $lowongan->id) }}" class="btn btn-outline-secondary btn-sm px-3">
+                            <a href="{{ route('admin.hrga.lowongan.index') }}" class="btn btn-outline-secondary btn-sm px-3">
                                 <i class="fas fa-times me-1"></i>Batal
                             </a>
                             <button type="reset" class="btn btn-outline-primary btn-sm px-3">
                                 <i class="fas fa-undo me-1"></i>Reset
                             </button>
-                            <button type="submit" class="btn btn-primary btn-sm px-3">
-                                <i class="fas fa-save me-1"></i>Simpan Perubahan
+                            <button type="submit" class="btn btnsubmit btn-sm px-3">
+                                    Simpan Perubahan
                             </button>
                         </div>
                     </form>

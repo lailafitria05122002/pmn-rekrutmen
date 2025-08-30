@@ -19,13 +19,13 @@ class Lowongan extends Model
         'foto'
     ];
 
-    protected $dates = [
-        'batas_akhir'
+    protected $casts = [
+        'batas_akhir' => 'datetime'
     ];
 
     public function getBatasAkhirFormattedAttribute()
     {
-        return $this->batas_akhir ? Carbon::parse($this->batas_akhir)->format('d M Y') : null;
+        return $this->batas_akhir ? $this->batas_akhir->format('d M Y') : null;
     }
 
     public function getIsActiveAttribute()
