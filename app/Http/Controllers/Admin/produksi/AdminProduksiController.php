@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 
 class AdminProduksiController extends Controller
 {
-
     public function index()
     {
         $lowonganAktif = Lowongan::active()->count();
@@ -41,7 +40,7 @@ class AdminProduksiController extends Controller
         
         $interview = Lamaran::siapInterview()->count();
 
-        return view('admin.produksi.dashboardPoduksi', compact(
+        return view('admin.produksi.dashboardProduksi', compact(
             'lowonganAktif',
             'lowonganNonAktif', 
             'pelamarAktif',

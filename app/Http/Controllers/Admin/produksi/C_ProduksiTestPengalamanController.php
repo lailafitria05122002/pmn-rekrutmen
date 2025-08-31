@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
 
-class C_TestPengalamanController extends Controller
+class C_ProduksiTestPengalamanController extends Controller
 {
     public function index()
     {
@@ -34,7 +34,6 @@ class C_TestPengalamanController extends Controller
                 'email' => $lamaran->user->email,
                 'posisi' => $lamaran->lowongan->posisi ?? '-',
                 'tanggal_apply' => $lamaran->created_at->format('d/m/Y'),
-                
                 'hp' => $lamaran->user->profil ? $lamaran->user->profil->phone : '-',
                 'alamat' => $lamaran->user->profil ? $lamaran->user->profil->address : '-',
                 'pendidikan' => $lamaran->user->profil ? $lamaran->user->profil->education : '-',
@@ -42,7 +41,6 @@ class C_TestPengalamanController extends Controller
                 'ijazah' => $lamaran->user->profil ? $lamaran->user->profil->ijazah : null,
                 'sertifikat' => $lamaran->user->profil ? $lamaran->user->profil->sertifikat : null,
                 'dokumen_tambahan' => $lamaran->user->profil ? $lamaran->user->profil->dokumen_tambahan : null,
-                
                 'nilai_teslapangan' => $lamaran->nilai_teslapangan ?? 0,
                 'nilai_tespengalaman' => $lamaran->nilai_tespengalaman ?? 0,
                 'ket_pengalaman' => $lamaran->ket_pengalaman ?? '',
@@ -175,7 +173,6 @@ class C_TestPengalamanController extends Controller
                 'nama' => $lamaran->user->name,
                 'email' => $lamaran->user->email,
                 'posisi' => $lamaran->lowongan->posisi ?? $lamaran->lowongan->judul ?? '-',
-                
                 'hp' => $lamaran->user->profil ? $lamaran->user->profil->phone : 'Tidak ada data',
                 'alamat' => $lamaran->user->profil ? $lamaran->user->profil->address : 'Tidak ada data',
                 'pendidikan' => $lamaran->user->profil ? $lamaran->user->profil->education : 'Tidak ada data',
@@ -184,7 +181,6 @@ class C_TestPengalamanController extends Controller
                 'ijazah' => $lamaran->user->profil ? $lamaran->user->profil->ijazah : null,
                 'sertifikat' => $lamaran->user->profil ? $lamaran->user->profil->sertifikat : null,
                 'dokumen_tambahan' => $lamaran->user->profil ? $lamaran->user->profil->dokumen_tambahan : null,
-                
                 'nilai_teslapangan' => $lamaran->nilai_teslapangan ?? 0,
                 'nilai_tespengalaman' => $lamaran->nilai_tespengalaman ?? 0,
                 'ket_pengalaman' => $lamaran->ket_pengalaman ?? '',

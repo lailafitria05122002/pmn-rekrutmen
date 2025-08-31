@@ -9,18 +9,15 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-class C_profileController extends Controller
+class C_ProduksiprofileController extends Controller
 {
-
     public function show()
     {
         $user = Auth::user();
-
         $profil = ProfilAdmin::where('user_id', $user->id)->first() ?? new ProfilAdmin();
         
         return view('admin.produksi.V_ProfileProduksi', compact('user', 'profil'));
     }
-
 
     public function store(ProfileStoreHrgaRequest $request)
     {
@@ -57,13 +54,11 @@ class C_profileController extends Controller
             
             $user = Auth::user();
             
-
             $profil = ProfilAdmin::where('user_id', $user->id)->first();
             
             if ($profil) {
                 $profil->update($request->validated());
             } else {
-
                 ProfilAdmin::create(array_merge(
                     ['user_id' => $user->id],
                     $request->validated()
@@ -85,7 +80,6 @@ class C_profileController extends Controller
                 ->with('error', 'Terjadi kesalahan saat memperbarui profil: ' . $e->getMessage());
         }
     }
-
 
     public function getProfileData()
     {

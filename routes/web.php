@@ -26,6 +26,10 @@ use App\Http\Controllers\Admin\maintenance\AdminMainController;
 use App\Http\Controllers\Admin\maintenance\C_profileController as C_MainProfileController;
 use App\Http\Controllers\Admin\maintenance\C_MainTestLapanganController;
 
+use App\Http\Controllers\Admin\produksi\AdminProduksiController;
+use App\Http\Controllers\Admin\produksi\C_ProduksiprofileController;
+use App\Http\Controllers\Admin\produksi\C_ProduksiTestPengalamanController;
+
 use App\Http\Controllers\Pelamar\DashboardPelamarController;
 use App\Http\Controllers\Pelamar\ProfilPLMController;
 use App\Http\Controllers\Pelamar\LowPlMController;
@@ -254,14 +258,21 @@ Route::middleware(['auth', 'role:admin_maintenance'])->prefix('admin/maintenance
 // ============================================================================
 
 Route::middleware(['auth', 'role:admin_produksi'])->prefix('admin/produksi')->name('admin.produksi.')->group(function () {
-    Route::get('/dashboard', [AdminProduksiController::class, 'dashboard'])->name('dashboard');
-    Route::get('/tentang', fn () => view('admin.produksi.tentang'))->name('tentang');
-    Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
-    Route::post('/profil', [ProfilController::class, 'update'])->name('profil.update');
-    Route::get('/lowongan', [AdminProduksiController::class, 'lowonganIndex'])->name('lowongan.index');
-    Route::get('/lowongan/{id}', [AdminProduksiController::class, 'lowonganShow'])->name('lowongan.show');
-    Route::get('/rekrutmen', [AdminProduksiController::class, 'rekrutmen'])->name('rekrutmen');
-    Route::get('/nilai-tes-pengalaman', [AdminProduksiController::class, 'nilaiPengalaman'])->name('nilai.tes.pengalaman');
-    Route::get('/nilai-akhir', [AdminProduksiController::class, 'nilaiAkhir'])->name('nilai.akhir');
-    Route::get('/approval', [AdminProduksiController::class, 'approval'])->name('approval');
+    Route::get('/dashboard', [AdminProduksiController::class, 'index'])->name('dashboard');
+    Route::get('/tentang', fn () => view('pelamar.tentang'))->name('tentang');
+    
+    Route::get('/profil', [C_ProduksiprofileController::class, 'show'])->name('profil');
+    Route::post('/profil', [C_ProduksiprofileController::class, 'store'])->name('profil.store');
+    Route::put('/profil', [C_ProduksiprofileController::class, 'update'])->name('profil.update');
+    Route::get('/api/profil', [C_ProduksiprofileController::class, 'getProfileData'])->name('api.profil');
+    
+    Route::get('/tes-pengalaman', [C_ProduksiTestPengalamanController::class, 'index'])->name('tes.pengalaman');
+    Route::post('/tes-pengalaman', [C_ProduksiTestPengalamanController::class, 'store'])->name('tes.pengalaman.store');
+    Route::get('/tes-pengalaman/{id}', [C_ProduksiTestPengalamanController::class, 'show'])->name('tes.pengalaman.show');
+    Route::delete('/tes-pengalaman/{id}', [C_ProduksiTestPengalamanController::class, 'destroy'])->name('tes.pengalaman.destroy');
+    Route::get('/tes-pengalaman/{id}/download', [C_ProduksiTestPengalamanController::class, 'downloadBerkas'])->name('tes.pengalaman.download');
+    
+    Route::prefix('api/stats')->name('api.stats.')->group(function () {
+        Route::get('/tes-pengalaman', [C_ProduksiTestPengalamanController::class, 'getStatistics'])->name('tes.pengalaman');
+    });
 });

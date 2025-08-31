@@ -48,7 +48,7 @@
           </a>
         </li>
 
-        @if($role !== 'admin_maintenance')
+        @if($role === 'admin_hrga' || $role === 'admin_she')
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.lowongan.index') }}"
             class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">
@@ -69,6 +69,15 @@
           <a href="{{ route('admin.maintenance.tes.lapangan') }}"
             class="nav-link text-white {{ Route::is('admin.maintenance.tes.lapangan*') ? 'fw-bold' : '' }}">
             Tes Lapangan
+          </a>
+        </li>
+        @endif
+
+        @if($role === 'admin_produksi')
+        <li class="nav-item">
+          <a href="{{ route('admin.produksi.tes.pengalaman') }}"
+            class="nav-link text-white {{ Route::is('admin.produksi.tes.pengalaman*') ? 'fw-bold' : '' }}">
+            Tes Pengalaman
           </a>
         </li>
         @endif
