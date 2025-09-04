@@ -20,13 +20,24 @@
             margin-top: 40px;
         }
         .highlight img {
-            width: 100px;
+            width: 200px; 
             height: auto;
         }
         .legal-box {
             background: #ddd;
             border-radius: 20px;
             padding: 40px;
+        }
+      
+        .image-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .image-container img {
+            margin-bottom: 10px;
         }
     </style>
 </head>
@@ -57,8 +68,11 @@
                     </p>
                 </div>
                 <div class="col-md-5">
-                    <img src="{{ asset('tambang.jpg') }}" alt="Tambang" class="img-fluid rounded shadow">
-                    <p class="text-center mt-2"><small><em>Mining Talent, Digging Deep</em></small></p>
+                    <!-- Menggunakan flexbox untuk membuat gambar dan text sejajar di tengah -->
+                    <div class="image-container">
+                        <img src="{{ asset('tambang.jpg') }}" alt="Tambang" class="img-fluid rounded shadow" style="width: 400px;  object-fit: cover;">
+                        <p class="text-center mt-2"><small><em>Mining Talent, Digging Deep</em></small></p>
+                    </div>
                 </div>
             </div>
 

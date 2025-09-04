@@ -48,7 +48,7 @@
           </a>
         </li>
 
-        @if($role === 'admin_hrga' || $role === 'admin_she')
+        @if($role === 'admin_hrga' || $role === 'admin_she' || $role === 'pelamar')
         <li class="nav-item">
           <a href="{{ route($routePrefix . '.lowongan.index') }}"
             class="nav-link text-white {{ Route::is($routePrefix . '.lowongan.*') ? 'fw-bold' : '' }}">

@@ -119,7 +119,7 @@
     <!-- Tentang Kami -->
     <div class="col-md-6">
       <div class="d-flex align-items-center border rounded shadow-sm p-3 bg-white h-100">
-        <img src="{{ asset('tentangkami.png') }}" alt="Tentang Kami" class="info-img me-3">
+        <img src="{{ asset('tentang-kami.png') }}" alt="Tentang Kami" class="info-img me-3">
         <div class="flex-grow-1">
           <h5 class="fw-bold mb-1">Tentang Kami</h5>
           <p class="mb-1">We value teamwork and innovation</p>
@@ -189,6 +189,7 @@
 
 <!-- ✅ Footer -->
 @include('partials.footer')
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 </body>
 </html>
